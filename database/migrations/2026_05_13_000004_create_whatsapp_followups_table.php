@@ -12,14 +12,14 @@ return new class extends Migration
             Schema::create('whatsapp_followups', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('lead_id');
-                $table->foreignId('conversation_id')->nullable()->constrained('whatsapp_conversations')->onDelete('set null');
-                $table->foreignId('assigned_user_id')->nullable()->constrained('users')->onDelete('set null');
+                $table->foreignId('conversation_id')->nullable()->index();
+                $table->foreignId('assigned_user_id')->nullable()->index();
                 $table->string('title');
                 $table->text('description')->nullable();
                 $table->enum('status', ['pending', 'in_progress', 'completed', 'cancelled'])->default('pending');
                 $table->timestamp('due_date')->nullable();
                 $table->timestamp('completed_at')->nullable();
-                $table->foreignId('template_id')->nullable()->constrained('whatsapp_message_templates')->onDelete('set null');
+                $table->foreignId('template_id')->nullable()->index();
                 $table->text('message')->nullable();
                 $table->boolean('is_sent')->default(false);
                 $table->timestamp('sent_at')->nullable();

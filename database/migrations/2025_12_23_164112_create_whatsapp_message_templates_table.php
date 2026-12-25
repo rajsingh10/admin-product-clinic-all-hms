@@ -25,9 +25,6 @@ return new class extends Migration
             $table->boolean('isDeleted')->default(0);
             $table->timestamps();
 
-            $table->foreign('facebook_app_configuration_id')
-                  ->references('id')->on('facebook_app_configurations')->onDelete('cascade');
-            $table->foreign('branch_id')->references('id')->on('users')->onDelete('cascade');
             $table->index(['branch_id', 'isDeleted']);
         });
         }

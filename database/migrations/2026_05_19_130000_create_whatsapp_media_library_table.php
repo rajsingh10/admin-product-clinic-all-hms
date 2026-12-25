@@ -17,7 +17,7 @@ return new class extends Migration
                 $table->string('mime_type', 120)->nullable();
                 $table->string('file_path');
                 $table->unsignedBigInteger('file_size')->default(0);
-                $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->foreignId('uploaded_by')->nullable()->index();
                 $table->timestamps();
     
                 $table->index(['type', 'created_at']);

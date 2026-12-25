@@ -19,7 +19,7 @@ return new class extends Migration
                 $table->string('status', 50)->default('pending');
                 $table->text('error_message')->nullable();
                 $table->string('meta_message_id')->nullable()->index();
-                $table->foreignId('sent_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('sent_by')->nullable()->index();
                 $table->timestamps();
     
                 $table->index(['module', 'module_id']);

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('settings', function (Blueprint $table) {
             if (! Schema::hasColumn('settings', 'customer_whatsapp_message')) {
-                $table->string('customer_whatsapp_message')->nullable()->default('on')->after('tds_apply');
+                $table->string('customer_whatsapp_message')->nullable()->default('on');
             }
             if (! Schema::hasColumn('settings', 'admin_whatsapp_message')) {
                 $table->string('admin_whatsapp_message')->nullable()->default('on')->after('customer_whatsapp_message');

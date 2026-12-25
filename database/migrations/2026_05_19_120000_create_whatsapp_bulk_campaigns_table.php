@@ -12,8 +12,8 @@ return new class extends Migration
             Schema::create('whatsapp_bulk_campaigns', function (Blueprint $table) {
                 $table->id();
                 $table->string('name');
-                $table->foreignId('template_id')->nullable()->constrained('whatsapp_message_templates')->nullOnDelete();
-                $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->foreignId('template_id')->nullable()->index();
+                $table->foreignId('created_by')->nullable()->index();
                 $table->enum('status', ['completed', 'partial', 'failed'])->default('completed');
                 $table->unsignedInteger('total_recipients')->default(0);
                 $table->unsignedInteger('sent_count')->default(0);
@@ -32,14 +32,14 @@ return new class extends Migration
         if (! Schema::hasTable('whatsapp_bulk_campaign_recipients')) {
             Schema::create('whatsapp_bulk_campaign_recipients', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('bulk_campaign_id')->constrained('whatsapp_bulk_campaigns')->cascadeOnDelete();
+                $table->foreignId('bulk_campaign_id')->index();
                 $table->unsignedBigInteger('lead_id')->nullable()->index();
                 $table->string('phone')->nullable();
                 $table->string('lead_name')->nullable();
                 $table->enum('status', ['sent', 'failed', 'skipped'])->default('sent');
                 $table->text('error_message')->nullable();
                 $table->string('meta_message_id')->nullable();
-                $table->foreignId('whatsapp_message_id')->nullable()->constrained('whatsapp_messages')->nullOnDelete();
+                $table->foreignId('whatsapp_message_id')->nullable()->index();
                 $table->timestamps();
     
                 $table->index(['bulk_campaign_id', 'status']);

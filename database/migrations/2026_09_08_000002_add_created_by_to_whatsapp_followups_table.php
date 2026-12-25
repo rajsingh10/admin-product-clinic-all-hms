@@ -13,7 +13,7 @@ return new class extends Migration
                 $table->foreignId('created_by')
                     ->nullable()
                     ->after('assigned_user_id')
-                    ->constrained('users')
+                    ->index()
                     ->nullOnDelete();
             });
         }
