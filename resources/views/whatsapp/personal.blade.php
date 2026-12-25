@@ -2,90 +2,103 @@
 @section('title', 'Personal WhatsApp')
 
 @section('content')
-<div class="content">
-    <div class="page-header d-flex justify-content-between align-items-center">
-        <div class="page-title">
-            <h4>Personal WhatsApp</h4>
-            <h6>Connect your WhatsApp via QR code (Baileys Bridge) &amp; manage message settings</h6>
-        </div>
-    </div>
-
-    <div class="row g-3">
-        <div class="col-lg-5">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0"><i class="fab fa-whatsapp text-success me-2"></i>Connection Status</h5>
-                    <span id="waStatusBadge" class="badge bg-secondary">Checking...</span>
-                </div>
-                <div class="card-body text-center">
-                    <div id="waConnectedInfo" class="d-none mb-3">
-                        <div class="alert alert-success py-2 mb-2">
-                            <i class="fas fa-check-circle me-1"></i> Connected: <strong id="waConnectedPhone">-</strong>
-                        </div>
-                    </div>
-
-                    <div id="waQrBox" class="d-none mb-3">
-                        <p class="text-muted small mb-2">Scan this QR code with WhatsApp on your phone:</p>
-                        <img id="waQrImg" src="" alt="WhatsApp QR" class="img-fluid border rounded p-2 bg-white" style="max-width: 240px;">
-                    </div>
-
-                    <div class="d-flex justify-content-center gap-2 flex-wrap">
-                        <button type="button" id="btnWaConnect" class="btn btn-success btn-sm">
-                            <span class="btn-text"><i class="fas fa-qrcode me-1"></i>Connect / Show QR</span>
-                        </button>
-                        <button type="button" id="btnWaRefresh" class="btn btn-outline-primary btn-sm">
-                            <span class="btn-text"><i class="fas fa-sync-alt me-1"></i>Refresh Status</span>
-                        </button>
-                        <button type="button" id="btnWaLogout" class="btn btn-outline-danger btn-sm d-none">
-                            <span class="btn-text"><i class="fas fa-sign-out-alt me-1"></i>Disconnect</span>
-                        </button>
-                    </div>
-                </div>
+<div class="page-wrapper">
+    <div class="content">
+        <div class="page-header d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title">
+                <h4 class="mb-0">Personal WhatsApp</h4>
+                <h6 class="text-muted mb-0">Scan QR (WhatsApp Web style) and send custom text + invoice PDF</h6>
             </div>
         </div>
 
-        <div class="col-lg-7">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Message &amp; Automation Settings</h5>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <h5 class="mb-0 fw-bold">Personal WhatsApp</h5>
+                    <span id="waStatusBadge" class="badge bg-secondary">Checking...</span>
                 </div>
-                <div class="card-body">
-                    <form id="personalWaForm">
-                        <input type="hidden" name="send_method" value="personal">
+                <p class="text-muted small mb-3">Scan QR to link your phone. Sale bills will send this message with the invoice PDF.</p>
 
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-4">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="send_to_party" name="send_to_party" value="1">
-                                    <label class="form-check-label" for="send_to_party">Send to Party</label>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="copy_to_self" name="copy_to_self" value="1">
-                                    <label class="form-check-label" for="copy_to_self">Copy to Self</label>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="attach_pdf" name="attach_pdf" value="1">
-                                    <label class="form-check-label" for="attach_pdf">Attach PDF</label>
-                                </div>
-                            </div>
+                <div class="d-flex align-items-center justify-content-between border rounded p-3 mb-4" style="max-width: 460px; border-color: #bbf7d0 !important; background: #f0fdf4;">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success text-white" style="width: 38px; height: 38px;">
+                            <i class="fab fa-whatsapp fs-5"></i>
+                        </span>
+                        <div>
+                            <div class="fw-semibold" style="font-size: 14px;">Send via Personal WhatsApp</div>
+                            <div id="waConnectedText" class="text-muted small">Not connected</div>
                         </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" id="btnWaConnect" class="btn btn-success btn-sm">
+                            <span class="btn-text">Connect</span>
+                        </button>
+                        <button type="button" id="btnWaLogout" class="btn btn-outline-danger btn-sm d-none">
+                            <span class="btn-text">Disconnect</span>
+                        </button>
+                    </div>
+                </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Default Invoice / Transaction Template</label>
-                            <textarea class="form-control" id="message_template" name="message_template" rows="5"></textarea>
-                            <div class="invalid-feedback" id="err_message_template"></div>
-                        </div>
-
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" id="btnSaveWaSettings" class="btn btn-primary">
-                                <span class="btn-text"><i class="fas fa-save me-1"></i>Save Settings</span>
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="border rounded p-3 text-center bg-light" style="border-style: dashed !important; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <div id="waQrBox" class="d-none">
+                                <img id="waQrImg" src="" alt="WhatsApp QR" class="img-fluid bg-white p-2 rounded border" style="max-width: 230px;">
+                                <div class="text-muted small mt-2">Open WhatsApp &rarr; Linked Devices &rarr; Link a Device</div>
+                            </div>
+                            <div id="waQrPlaceholder" class="text-muted small">
+                                <i class="fas fa-qrcode fa-3x mb-2 text-secondary"></i>
+                                <div>Click <strong>Connect</strong> to generate QR code</div>
+                            </div>
+                            <button type="button" id="btnWaRefresh" class="btn btn-outline-primary btn-sm mt-3">
+                                <span class="btn-text"><i class="fas fa-sync-alt me-1"></i>Refresh Status</span>
                             </button>
                         </div>
-                    </form>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <form id="personalWaForm">
+                            <input type="hidden" name="send_method" value="personal">
+
+                            <div class="mb-2">
+                                <label class="form-label fw-semibold mb-1">Sale message</label>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    @foreach(['{Firm_Name}', '{Transaction_Type}', '{Invoice_Amount}', '{Transaction_Balance}', '{Invoice_No}', '{Customer_Name}'] as $tag)
+                                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2 wa-var-pill" data-tag="{{ $tag }}" style="font-size: 11px;">{{ $tag }}</button>
+                                    @endforeach
+                                </div>
+                                <textarea class="form-control" id="message_template" name="message_template" rows="6"></textarea>
+                                <div class="invalid-feedback" id="err_message_template"></div>
+                            </div>
+
+                            <div class="row g-2 my-3">
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="send_to_party" name="send_to_party" value="1">
+                                        <label class="form-check-label" for="send_to_party">Send to Party</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="copy_to_self" name="copy_to_self" value="1">
+                                        <label class="form-check-label" for="copy_to_self">Copy to Self</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="attach_pdf" name="attach_pdf" value="1">
+                                        <label class="form-check-label" for="attach_pdf">Attach PDF</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" id="btnSaveWaSettings" class="btn btn-primary">
+                                    <span class="btn-text"><i class="fas fa-save me-1"></i>Save Settings</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -115,15 +128,22 @@ $(function() {
         const connected = !!(data && (data.connected || data.already_logged));
         if (connected) {
             $('#waStatusBadge').removeClass('bg-secondary bg-danger').addClass('bg-success').text('Connected');
-            $('#waConnectedPhone').text(data.connected_phone || 'Active');
-            $('#waConnectedInfo, #btnWaLogout').removeClass('d-none');
-            $('#waQrBox').addClass('d-none');
+            $('#waConnectedText').text('Connected: ' + (data.connected_phone || 'Active'));
+            $('#btnWaLogout').removeClass('d-none');
+            $('#btnWaConnect').addClass('d-none');
+            $('#waQrBox, #waQrPlaceholder').addClass('d-none');
         } else {
-            $('#waStatusBadge').removeClass('bg-success').addClass('bg-secondary').text('Disconnected');
-            $('#waConnectedInfo, #btnWaLogout').addClass('d-none');
+            $('#waStatusBadge').removeClass('bg-success').addClass('bg-danger').text('Disconnected');
+            $('#waConnectedText').text('Not connected');
+            $('#btnWaLogout').addClass('d-none');
+            $('#btnWaConnect').removeClass('d-none');
             if (data && data.qr) {
                 $('#waQrImg').attr('src', data.qr);
                 $('#waQrBox').removeClass('d-none');
+                $('#waQrPlaceholder').addClass('d-none');
+            } else {
+                $('#waQrBox').addClass('d-none');
+                $('#waQrPlaceholder').removeClass('d-none');
             }
         }
     }
@@ -144,6 +164,18 @@ $(function() {
             }
         });
     }
+
+    $('.wa-var-pill').on('click', function() {
+        const tag = $(this).data('tag');
+        const $ta = $('#message_template');
+        const el = $ta[0];
+        const start = el.selectionStart || 0;
+        const end = el.selectionEnd || 0;
+        const val = $ta.val();
+        $ta.val(val.substring(0, start) + tag + val.substring(end));
+        el.focus();
+        el.setSelectionRange(start + tag.length, start + tag.length);
+    });
 
     $('#btnWaConnect').on('click', function() {
         const $btn = $(this);

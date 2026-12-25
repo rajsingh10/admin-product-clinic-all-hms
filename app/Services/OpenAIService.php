@@ -11,7 +11,7 @@ class OpenAIService
     private string $baseUrl;
 public function __construct()
 {
-    $this->apiKey = env('GROQ_API_KEY');
+    $this->apiKey = (string) env('GROQ_API_KEY', '');
 
     $this->baseUrl = "https://api.groq.com/openai/v1";
 
