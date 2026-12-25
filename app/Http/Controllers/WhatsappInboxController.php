@@ -60,7 +60,7 @@ class WhatsappInboxController extends Controller
             ->orderByDesc('last_message_at')
             ->paginate(30);
 
-        $users = User::orderBy('name')->get();
+        $users = User::orderBy('id')->get();
         $totalUnread = WhatsappConversation::where('unread_count', '>', 0)->sum('unread_count');
 
         $data = compact('conversations', 'users', 'totalUnread', 'filter');
