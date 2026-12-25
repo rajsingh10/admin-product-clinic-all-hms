@@ -336,7 +336,7 @@ class AuthController extends Controller
     $userPermissions = UserPermission::where('user_id', $user->id)->get()->keyBy('module_id');
     $hasCustomPermissions = $userPermissions->isNotEmpty();
 
-    if (strtolower($user->role?->name ?? '') === 'admin' && !$hasCustomPermissions) {
+    if (strtolower($user->role->name ?? '') === 'admin' && !$hasCustomPermissions) {
 
         foreach ($modules as $module) {
             $permissionsFormatted[$module->name] = [
@@ -377,7 +377,7 @@ class AuthController extends Controller
     $sessionData = [
         'access_token' => $token,
         'user_id' => $user->id,
-        'role' => $user->role?->name ?? null,
+        'role' => $user->role->name ?? null,
         'permissions' => $permissionsFormatted,
         'branch_id' => $branch->id ?? null,
         'branch_name' => $branch->name ?? null,
@@ -418,7 +418,7 @@ class AuthController extends Controller
         'email' => $user->email,
         'phone' => $user->phone,
         'profile' => url('public/profile/' . ($user->profile ?? 'default.png')),
-        'role' => $user->role?->name ?? 'client',
+        'role' => $user->role->name ?? 'client',
         'status' => $user->status,
         'created_at' => $user->created_at,
         'updated_at' => $user->updated_at,
@@ -505,7 +505,7 @@ class AuthController extends Controller
         $userPermissions = UserPermission::where('user_id', $user->id)->get()->keyBy('module_id');
         $hasCustomPermissions = $userPermissions->isNotEmpty();
 
-        if (strtolower($user->role?->name ?? '') === 'admin' && !$hasCustomPermissions) {
+        if (strtolower($user->role->name ?? '') === 'admin' && !$hasCustomPermissions) {
             // Admin: give full permissions for all modules
             foreach ($modules as $module) {
                 $permissionsFormatted[$module->name] = [
@@ -537,7 +537,7 @@ class AuthController extends Controller
         }
         // $branch = Branch::first();
         // $branch = Branch::find($user->branch_id);
-        if (strtolower($user->role?->name ?? '') === 'admin') {
+        if (strtolower($user->role->name ?? '') === 'admin') {
             $branch = Branch::first();
         } else {
             $branch = Branch::find($user->branch_id);
@@ -552,7 +552,7 @@ class AuthController extends Controller
             'email_verified_at' => $user->email_verified_at,
             'phone' => $user->phone,
             'profile' => url('public/profile/' . ($user->profile ?? 'default.png')),
-            'role' => $user->role?->name ?? 'client',
+            'role' => $user->role->name ?? 'client',
             'status' => $user->status,
             'fcm_token' => $user->fcm_token,
             'forget_pass_key' => $user->forget_pass_key,

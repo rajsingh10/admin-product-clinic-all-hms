@@ -127,7 +127,7 @@ class ServiceController extends Controller
         }
 
         // Check if the user has the role of 'Receptionist'
-        if ($user->role?->name === 'Receptionist') {
+        if ($user->role->name === 'Receptionist') {
             // Fetch all services for receptionists and order by id in descending order
             $services = Services::orderBy('id', 'desc')->get();
         } else {

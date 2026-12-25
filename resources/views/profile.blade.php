@@ -1143,7 +1143,7 @@
 
     @php
         $patientId =
-            Auth::check() && Auth::user()?->role?->name === 'Patient'
+            Auth::check() && Auth::user()->role->name === 'Patient'
                 ? \App\Models\Patients::where('login_patient_id', Auth::id())->value('id')
                 : null;
     @endphp

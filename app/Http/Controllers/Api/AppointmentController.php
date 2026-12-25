@@ -144,9 +144,9 @@ class AppointmentController extends Controller
         }
 
         // ✅ role-based filter (like your dropdown example)
-        if ($user->role?->name === 'Doctor') {
+        if ($user->role->name === 'Doctor') {
             $appointments->where('doctor_id', $user->id);
-        } elseif ($user->role?->name === 'Patient') {
+        } elseif ($user->role->name === 'Patient') {
             $patient = Patients::where('login_patient_id', $user->id)->first();
             if ($patient) {
                 $appointments->where('patient_id', $patient->id);
@@ -227,11 +227,11 @@ class AppointmentController extends Controller
         $query = Appointments::with(['patient', 'doctor', 'treatment']);
 
         // Only restrict for users who are not Admin or Receptionist
-        if (!in_array($user->role?->name, ['Admin', 'Receptionist'])) {
+        if (!in_array($user->role->name, ['Admin', 'Receptionist'])) {
             $query->where(function ($q) use ($user) {
-                if ($user->role?->name == 'Doctor') {
+                if ($user->role->name == 'Doctor') {
                     $q->where('doctor_id', $user->id);
-                } elseif ($user->role?->name == 'Patient') {
+                } elseif ($user->role->name == 'Patient') {
                     $patient = \App\Models\Patients::where('login_patient_id', $user->id)->first();
                     if ($patient) {
                         $q->where('patient_id', $patient->id);
@@ -319,9 +319,9 @@ class AppointmentController extends Controller
             $query->where('branch_id', $branchId);
         }
 
-        if ($user->role?->name == 'Staff') {
+        if ($user->role->name == 'Staff') {
             $query->where('doctor_id', $user->id);
-        } elseif ($user->role?->name === 'Patient') {
+        } elseif ($user->role->name === 'Patient') {
             $patient = \App\Models\Patients::where('login_patient_id', $user->id)->first();
             if ($patient) {
                 $query->where('patient_id', $patient->id);
@@ -358,9 +358,9 @@ class AppointmentController extends Controller
             $query->where('branch_id', $branchId);
         }
 
-        if ($user->role?->name === 'Doctor') {
+        if ($user->role->name === 'Doctor') {
             $query->where('doctor_id', $user->id);
-        } elseif ($user->role?->name === 'Patient') {
+        } elseif ($user->role->name === 'Patient') {
             $patient = \App\Models\Patients::where('login_patient_id', $user->id)->first();
             if ($patient) {
                 $query->where('patient_id', $patient->id);
@@ -499,9 +499,9 @@ class AppointmentController extends Controller
         if ($branchId) {
             $appointmentsQuery->where('branch_id', $branchId);
         }
-        if ($user->role?->name == 'Staff') {
+        if ($user->role->name == 'Staff') {
             $appointmentsQuery->where('doctor_id', $user->id);
-        } elseif ($user->role?->name === 'Patient') {
+        } elseif ($user->role->name === 'Patient') {
             $patient = \App\Models\Patients::where('login_patient_id', $user->id)->first();
             if ($patient) {
                 $appointmentsQuery->where('patient_id', $patient->id);
@@ -521,9 +521,9 @@ class AppointmentController extends Controller
         if ($branchId) {
             $followupsQuery->where('branch_id', $branchId);
         }
-        if ($user->role?->name == 'Staff') {
+        if ($user->role->name == 'Staff') {
             $followupsQuery->where('doctor_id', $user->id);
-        } elseif ($user->role?->name === 'Patient') {
+        } elseif ($user->role->name === 'Patient') {
             $patient = \App\Models\Patients::where('login_patient_id', $user->id)->first();
             if ($patient) {
                 $followupsQuery->where('patient_id', $patient->id);

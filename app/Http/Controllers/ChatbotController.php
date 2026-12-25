@@ -49,7 +49,7 @@ class ChatbotController extends Controller
         }
 
         // Staff wise filter
-        if ($user->role?->name == 'Doctor') {
+        if ($user->role->name == 'Doctor') {
             if ($type == 'treatment') {
                 $query->whereHas('treatment', function ($q) use ($userId) {
                     $q->where('doctor_id', $userId);

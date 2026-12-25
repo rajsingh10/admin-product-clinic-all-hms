@@ -77,13 +77,13 @@ class DashboardController extends Controller
             ->where('branch_id', $branchId);
 
         // Role-based filters
-        if ($user->role?->name == 'Doctor') {
+        if ($user->role->name == 'Doctor') {
             $appointmentsQuery->where('doctor_id', $userId);
             $followupsQuery->where('doctor_id', $userId);
             $expiredPlansQuery->whereHas('treatment', function ($q) use ($userId) {
                 $q->where('doctor_id', $userId);
             });
-        } elseif ($user->role?->name == 'Patient') {
+        } elseif ($user->role->name == 'Patient') {
             $patient = Patients::where('login_patient_id', $userId)->first();
             if ($patient) {
                 $appointmentsQuery->where('patient_id', $patient->id);
@@ -312,7 +312,7 @@ class DashboardController extends Controller
                 $staff->phone
             ];
             if ($currentProjectTypeId !== 3) {
-                $row[] = $staff->role?->name ?? '';
+                $row[] = $staff->role->name ?? '';
             }
             $row = array_merge($row, [
                 $staff->branch->branch_name ?? '',

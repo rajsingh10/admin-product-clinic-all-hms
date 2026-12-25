@@ -21,7 +21,7 @@ class NotificationController extends Controller
             return redirect()->route('login');
         }
 
-        $userRole = $user->role?->name ?? null;
+        $userRole = $user->role->name ?? null;
         $isAdmin = ($userRole === 'Admin' || (string)($user->role_id ?? '') === '2');
         $notifications = collect();
 
@@ -59,7 +59,7 @@ class NotificationController extends Controller
             return response()->json(['status' => false, 'message' => 'Unauthenticated.'], 401);
         }
 
-        $userRole = $user->role?->name ?? null;
+        $userRole = $user->role->name ?? null;
         $isAdmin = ($userRole === 'Admin' || (string)($user->role_id ?? '') === '2');
 
         if ($isAdmin) {
@@ -83,7 +83,7 @@ class NotificationController extends Controller
             return response()->json(['status' => false, 'message' => 'Unauthenticated.'], 401);
         }
 
-        $userRole = $user->role?->name ?? null;
+        $userRole = $user->role->name ?? null;
         $isAdmin = ($userRole === 'Admin' || (string)($user->role_id ?? '') === '2');
 
         if ($isAdmin) {
@@ -113,7 +113,7 @@ class NotificationController extends Controller
             ], 404);
         }
 
-        $userRole = $user->role?->name ?? null;
+        $userRole = $user->role->name ?? null;
         $isAdmin = ($userRole === 'Admin' || (string)($user->role_id ?? '') === '2');
 
         if ($notification->receiver_id != $user->id && !$isAdmin) {
@@ -146,7 +146,7 @@ class NotificationController extends Controller
             ], 404);
         }
 
-        $userRole = $user->role?->name ?? null;
+        $userRole = $user->role->name ?? null;
         $isAdmin = ($userRole === 'Admin' || (string)($user->role_id ?? '') === '2');
 
         if ($notification->receiver_id != $user->id && !$isAdmin) {

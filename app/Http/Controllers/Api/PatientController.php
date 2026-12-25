@@ -84,14 +84,14 @@ class PatientController extends Controller
         // Base query based on role
         $query = Patients::query();
 
-        if ($user->role?->name === 'Doctor') {
+        if ($user->role->name === 'Doctor') {
             $query->where(function ($q) use ($user) {
                 $q->where('user_id', $user->id)
                     ->orWhereHas('treatmentBookings.treatment', function ($q2) use ($user) {
                         $q2->where('doctor_id', $user->id);
                     });
             });
-        } elseif (!in_array($user->role?->name, ['Admin', 'Staff'])) {
+        } elseif (!in_array($user->role->name, ['Admin', 'Staff'])) {
             $query->where('user_id', $user->id);
         }
 
@@ -370,13 +370,13 @@ class PatientController extends Controller
             return response()->json(['error' => 'Unauthorized'], 401);
         }
         $branchId = $request->get('branch_id'); // ✅ get branch id from request
-        if ($user->role?->name === 'Admin' || $user->role?->name === 'Staff') {
+        if ($user->role->name === 'Admin' || $user->role->name === 'Staff') {
             // Admin and Staff see all patients of that branch
             $patients = Patients::with(['treatmentBookings.treatment'])
                 ->where('branch_id', $branchId)
                 ->orderBy('id', 'desc') // Sort by id in descending order
                 ->get();
-        } elseif ($user->role?->name === 'Staff') {
+        } elseif ($user->role->name === 'Staff') {
             // Doctor: patients they created OR patients assigned via treatments in this branch
             $patients = Patients::with(['treatmentBookings.treatment'])
                 ->where('branch_id', $branchId)
@@ -388,7 +388,7 @@ class PatientController extends Controller
                 })
                 ->orderBy('id', 'desc') // Sort by id in descending order
                 ->get();
-        } elseif ($user->role?->name === 'Patient') {
+        } elseif ($user->role->name === 'Patient') {
             // Patient sees only their own record
             $patient = Patients::with(['treatmentBookings.treatment'])
                 ->where('login_patient_id', $user->id)
@@ -472,9 +472,9 @@ class PatientController extends Controller
         $search = $request->search;
 
         // --- Base Query (with role restrictions) ---
-        if ($user->role?->name === 'Admin' || $user->role?->name === 'Staff') {
+        if ($user->role->name === 'Admin' || $user->role->name === 'Staff') {
             $query = Patients::with(['treatmentBookings.treatment']);
-        } elseif ($user->role?->name === 'Doctor') {
+        } elseif ($user->role->name === 'Doctor') {
             $query = Patients::with(['treatmentBookings.treatment'])
                 ->where(function ($q) use ($user) {
                     $q->where('user_id', $user->id)
@@ -550,9 +550,9 @@ class PatientController extends Controller
         }
 
         // --- Base Query ---
-        if ($user->role?->name === 'Admin' || $user->role?->name === 'Staff') {
+        if ($user->role->name === 'Admin' || $user->role->name === 'Staff') {
             $query = Patients::with(['treatmentBookings.treatment']);
-        } elseif ($user->role?->name === 'Staff') {
+        } elseif ($user->role->name === 'Staff') {
             // Doctor: see patients they added OR patients assigned via treatmentBookings
             $query = Patients::with(['treatmentBookings.treatment'])
                 ->where(function ($q) use ($user) {
@@ -637,9 +637,9 @@ class PatientController extends Controller
         $searchValue = $request->input('search');
 
         // --- Base Query ---
-        if ($user->role?->name === 'Admin' || $user->role?->name === 'Staff') {
+        if ($user->role->name === 'Admin' || $user->role->name === 'Staff') {
             $query = Patients::with(['treatmentBookings.treatment']);
-        } elseif ($user->role?->name === 'Doctor') {
+        } elseif ($user->role->name === 'Doctor') {
             $query = Patients::with(['treatmentBookings.treatment'])
                 ->where(function ($q) use ($user) {
                     $q->where('user_id', $user->id)
