@@ -1169,7 +1169,7 @@
         @endif
         @endauth
         @auth
-            @if (auth()->user()->role->name === 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
+            @if (optional(auth()->user()->role)->name === 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
                 <li class="nav-item dropdown has-arrow">
                     <a href="#" id="branchDropdown"
                         class="btn custom-btn dropdown-toggle d-flex align-items-center" data-toggle="dropdown">
