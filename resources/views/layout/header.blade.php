@@ -1388,7 +1388,7 @@
                     </a>
                 @endif
 
-                @if (optional(auth()->user()->role)->name === 'Admin' && tenant_has_module('Settings'))
+                @if (auth()->user()->role->name === 'Admin' && tenant_has_module('Settings'))
                     <a class="dropdown-item py-2 d-flex align-items-center {{ request()->routeIs('sms.template') ? 'active' : '' }}"
                         href="{{ route('sms.template') }}" style="font-size: 16px;">
                         <i class="fas fa-cogs icons mr-2"></i></i>
