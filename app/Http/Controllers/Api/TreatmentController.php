@@ -120,7 +120,7 @@ class TreatmentController extends Controller
 
         // If logged-in user is a doctor, show only their treatments
         $user = Auth::user();
-        if ($user && $user->role?->name === 'Doctor') {
+        if ($user && $user->role->name === 'Doctor') {
             $query->where('doctor_id', $user->id);
         }
 
@@ -420,7 +420,7 @@ class TreatmentController extends Controller
             ->orderBy('treatments.id', 'desc');
 
         // If the user is a doctor, only show their treatments
-        if ($user->role?->name === 'Doctor') {
+        if ($user->role->name === 'Doctor') {
             $query->where('treatments.doctor_id', $user->id);
         }
 

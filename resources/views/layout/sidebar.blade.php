@@ -1165,18 +1165,6 @@
                                     <span>Settings</span>
                                 </a>
                             </li>
-                            <li class="sidebar-module {{ request()->routeIs('personal-whatsapp.index') ? 'active' : '' }}">
-                                <a href="{{ route('personal-whatsapp.index') }}" class="{{ request()->routeIs('personal-whatsapp.index') ? 'active' : '' }}">
-                                    <i class="fab fa-whatsapp icons"></i>
-                                    <span>Personal WhatsApp</span>
-                                </a>
-                            </li>
-                            <li class="sidebar-module {{ request()->routeIs('whatsapp.*') ? 'active' : '' }}">
-                                <a href="{{ route('whatsapp.inbox') }}" class="{{ request()->routeIs('whatsapp.*') ? 'active' : '' }}">
-                                    <i class="fab fa-whatsapp icons"></i>
-                                    <span>WhatsApp Inbox</span>
-                                </a>
-                            </li>
                         @endif
                         @if ($hasTaxRatesPerm)
                             <li class="sidebar-module {{ request()->routeIs('taxrate.index') ? 'active' : '' }}">
