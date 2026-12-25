@@ -899,7 +899,7 @@ Route::middleware(['session.auth'])->group(function () {
     Route::get('/whatsapp/inbox/initiate', [\App\Http\Controllers\WhatsappInboxController::class, 'initiate'])->name('whatsapp.inbox.initiate');
     Route::post('/whatsapp/inbox/send-invoice', [\App\Http\Controllers\WhatsappInboxController::class, 'sendInvoice'])->name('whatsapp.inbox.send_invoice');
     Route::post('/whatsapp/inbox/send-quotation', [\App\Http\Controllers\WhatsappInboxController::class, 'sendQuotation'])->name('whatsapp.inbox.send_quotation');
-    Route::get('/whatsapp/inbox/conversations', [\App\Http\Controllers\WhatsappInboxController::class, 'conversations'])->name('whatsapp.inbox.conversations');
+    Route::get('/whatsapp/inbox/conversations', [\App\Http\Controllers\WhatsappInboxController::class, 'conversations'])->name('whatsapp.conversations.list');
     Route::get('/whatsapp/inbox/media/{filename}', [\App\Http\Controllers\WhatsappInboxController::class, 'media'])->name('whatsapp.inbox.media');
     Route::get('/whatsapp/inbox/meta-media/{message}', [\App\Http\Controllers\WhatsappInboxController::class, 'metaMedia'])->name('whatsapp.inbox.meta_media');
     Route::get('/whatsapp/inbox/{conversation}', [\App\Http\Controllers\WhatsappInboxController::class, 'show'])->name('whatsapp.inbox.show');
