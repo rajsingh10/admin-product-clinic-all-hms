@@ -74,7 +74,7 @@
                     {{-- Subjective --}}
 
                     @php
-                        $userRole = auth()->user()->role->name ?? '';
+                        $userRole = auth()->user()?->role?->name ?? '';
                     @endphp
 
                     @if ($userRole === 'Admin')

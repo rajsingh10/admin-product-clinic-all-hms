@@ -150,7 +150,7 @@ class OpdVisitController extends Controller
         }
 
         // ✅ Filter if doctor
-        if ($user && $user->role->name === 'Doctor') {
+        if ($user && $user->role?->name === 'Doctor') {
             $query->where('doctor_id', $user->id);
         }
 

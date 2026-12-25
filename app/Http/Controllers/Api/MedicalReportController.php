@@ -195,7 +195,7 @@ class MedicalReportController extends Controller
     //         $query = MedicalReport::with(['patient'])->orderBy('id', 'desc');
 
     //         // If the user is a doctor, filter by their ID
-    //         if ($user->role->name === 'Doctor') {
+    //         if ($user->role?->name === 'Doctor') {
     //             $query->where('doctor_id', $user->id);
     //         }
 
@@ -227,7 +227,7 @@ class MedicalReportController extends Controller
             $query = MedicalReport::with($withRelations);
 
             // Filter by doctor if role is Doctor
-            if ($user && $user->role && $user->role->name === 'Doctor') {
+            if ($user && $user->role && $user->role?->name === 'Doctor') {
                 $query->where('doctor_id', $user->id);
             }
 

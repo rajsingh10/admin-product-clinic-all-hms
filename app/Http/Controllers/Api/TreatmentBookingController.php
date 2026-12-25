@@ -126,7 +126,7 @@ class TreatmentBookingController extends Controller
         }
 
         $user = Auth::user();
-        if ($user && in_array($user->role->name, ['Staff', 'Doctor'])) {
+        if ($user && in_array($user->role?->name, ['Staff', 'Doctor'])) {
             $query->whereHas('treatment', function ($q) use ($user) {
                 $q->where('doctor_id', $user->id);
             });
@@ -414,7 +414,7 @@ class TreatmentBookingController extends Controller
         }
 
         // Doctor/Staff role filter
-        if (in_array($user->role->name, ['Staff', 'Doctor'])) {
+        if (in_array($user->role?->name, ['Staff', 'Doctor'])) {
             $query->whereHas('treatment', function ($q) use ($user) {
                 $q->where('doctor_id', $user->id);
             });

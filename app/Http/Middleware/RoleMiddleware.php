@@ -13,7 +13,7 @@ class RoleMiddleware
         
         $user = Auth::user();
 
-        if (!$user || !in_array($user->role->name, $roles)) {
+        if (!$user || !in_array($user->role?->name, $roles)) {
             return response()->json(['message' => 'Unauthorized'], 403); // Forbidden if role doesn't match
         }
 

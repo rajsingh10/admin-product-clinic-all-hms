@@ -274,7 +274,7 @@ class UserController extends Controller
                 $user->fullname,
                 $user->email,
                 $user->phone,
-                $user->role->name ?? '',
+                $user->role?->name ?? '',
                 $user->branch->branch_name ?? '',
                 $user->creator->fullname ?? '',
                 $user->profile,
@@ -387,7 +387,7 @@ class UserController extends Controller
             $page = (int) floor($start / $length) + 1;
 
             $users = $filteredQuery->forPage($page, $length)->get()->map(function ($user) {
-                $user->roleName = $user->role ? $user->role->name : 'N/A';
+                $user->roleName = $user->role ? $user->role?->name : 'N/A';
                 $user->joinDate = $user->created_at->toDateString();
                 return $user;
             });
@@ -415,7 +415,7 @@ class UserController extends Controller
         // If no page is provided, return all users (maintaining backward compatibility for dropdowns)
         if (!$page) {
             $users = $query->get()->map(function ($user) {
-                $user->roleName = $user->role ? $user->role->name : 'N/A';
+                $user->roleName = $user->role ? $user->role?->name : 'N/A';
                 $user->joinDate = $user->created_at->toDateString();
                 return $user;
             });
@@ -426,7 +426,7 @@ class UserController extends Controller
         $users = $query->paginate($perPage, ['*'], 'page', (int)$page);
 
         $data = collect($users->items())->map(function ($user) {
-            $user->roleName = $user->role ? $user->role->name : 'N/A';
+            $user->roleName = $user->role ? $user->role?->name : 'N/A';
             $user->joinDate = $user->created_at->toDateString();
             return $user;
         });
@@ -458,8 +458,8 @@ class UserController extends Controller
         }
 
         // Apply role restrictions
-        if ($user->role->name !== 'Admin') {
-            if ($user->role->name !== 'Receptionist') {
+        if ($user->role?->name !== 'Admin') {
+            if ($user->role?->name !== 'Receptionist') {
                 $query->where(function ($q) use ($user) {
                     $q->where('user_id', $user->id)
                         ->orWhere('doctor_id', $user->id);
@@ -511,7 +511,7 @@ class UserController extends Controller
 
     public function getpatients()
     {
-        // dd($user = Auth::user()->role->name);
+        // dd($user = Auth::user()?->role?->name);
         $doctorId = Auth::id();
 
 
@@ -544,7 +544,7 @@ class UserController extends Controller
         $todayDate = now()->toDateString(); // Get today's date
         $branchId = $request->branch_id; // branch_id from AJAX/localStorage
 
-        if (in_array($user->role->name, ['Admin', 'Receptionist'])) {
+        if (in_array($user->role?->name, ['Admin', 'Receptionist'])) {
             // Admin/Receptionist: All follow-ups for today (branch-wise if provided)
             $query = Followup::whereDate('date', $todayDate);
 
@@ -553,7 +553,7 @@ class UserController extends Controller
             }
 
             $totalFollowup = $query->count();
-        } elseif ($user->role->name === 'Doctor') {
+        } elseif ($user->role?->name === 'Doctor') {
             // Doctor: follow-ups created by or assigned to the doctor
             $query = Followup::whereDate('date', $todayDate)
                 ->where(function ($q) use ($user) {
@@ -566,7 +566,7 @@ class UserController extends Controller
             }
 
             $totalFollowup = $query->count();
-        } elseif ($user->role->name === 'Patient') {
+        } elseif ($user->role?->name === 'Patient') {
             // Patient: count their follow-ups
             $patient = \App\Models\Patients::where('login_patient_id', $user->id)->first();
             if (!$patient) {
@@ -610,7 +610,7 @@ class UserController extends Controller
 
         $loggedInUserId = $user->id;
         $todayDate = now()->toDateString();
-        $roleName = $user->role->name;
+        $roleName = $user->role?->name;
         $branchId = $request->branch_id; // ✅ branch_id from AJAX/localStorage
 
         // Start query
@@ -665,12 +665,12 @@ class UserController extends Controller
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        if ($user->role->name === 'Admin' || $user->role->name === 'Receptionist') {
+        if ($user->role?->name === 'Admin' || $user->role?->name === 'Receptionist') {
             // Admin/Receptionist: count all patients branch-wise
             $totalPatients = Patients::when($branchId, function ($query) use ($branchId) {
                 $query->where('branch_id', $branchId);
             })->count();
-        } elseif ($user->role->name === 'Doctor') {
+        } elseif ($user->role?->name === 'Doctor') {
             // Doctor: count patients created by them or assigned to them branch-wise
             $totalPatients = Patients::where(function ($query) use ($user) {
                 $query->where('user_id', $user->id)
@@ -707,12 +707,12 @@ class UserController extends Controller
             return response()->json(['error' => 'Unauthorized'], 401);
         }
 
-        if (in_array($user->role->name, ['Admin', 'Receptionist'])) {
+        if (in_array($user->role?->name, ['Admin', 'Receptionist'])) {
             // Admin or Receptionist: Count all appointments branch-wise
             $totalAppointments = Appointments::when($branchId, function ($query) use ($branchId) {
                 $query->where('branch_id', $branchId);
             })->count();
-        } elseif ($user->role->name === 'Doctor') {
+        } elseif ($user->role?->name === 'Doctor') {
             // Doctor: Count appointments assigned to the doctor branch-wise
             $totalAppointments = Appointments::where(function ($query) use ($user) {
                 $query->where('doctor_id', $user->id)
@@ -722,7 +722,7 @@ class UserController extends Controller
                     $query->where('branch_id', $branchId);
                 })
                 ->count();
-        } elseif ($user->role->name === 'Patient') {
+        } elseif ($user->role?->name === 'Patient') {
             // Patient: Count only their own appointments branch-wise
             $patient = \App\Models\Patients::where('login_patient_id', $user->id)->first();
 
@@ -760,7 +760,7 @@ class UserController extends Controller
 
         if ($user) {
             // Add role and other details to the user
-            $user->roleName = $user->role ? $user->role->name : 'N/A';
+            $user->roleName = $user->role ? $user->role?->name : 'N/A';
             $user->address = $user->details ? $user->details->address : 'N/A';
             $user->city = $user->details ? $user->details->city : 'N/A';
             $user->state = $user->details ? $user->details->state : 'N/A';
@@ -810,7 +810,7 @@ class UserController extends Controller
 
 
         $users->map(function ($user) {
-            $user->roleName = $user->role ? $user->role->name : 'N/A';
+            $user->roleName = $user->role ? $user->role?->name : 'N/A';
             return $user;
         });
 
@@ -1172,7 +1172,7 @@ class UserController extends Controller
 
         if ($user) {
             // Add role and other details to the user
-            $user->roleName = $user->role ? $user->role->name : 'N/A';
+            $user->roleName = $user->role ? $user->role?->name : 'N/A';
             $user->address = $user->details ? $user->details->address : 'N/A';
             $user->city = $user->details ? $user->details->city : 'N/A';
             $user->state = $user->details ? $user->details->state : 'N/A';
@@ -1180,7 +1180,7 @@ class UserController extends Controller
             $user->birth_date = $user->details ? $user->details->birth_date : 'N/A';
             $user->shift = $user->details ? $user->details->shift : 'N/A';
             $user->salary = $user->details ? $user->details->salary : 'N/A';
-            $user->role_id = $user->role ? $user->role->id : null;
+            $user->role_id = $user->role ? $user->role?->id : null;
             // Fetch user permissions
             $permissions = UserPermission::where('user_id', $id)
                 ->get();

@@ -227,7 +227,7 @@ class FollowupController extends Controller
         }
 
         $user = Auth::user();
-        if ($user && in_array($user->role->name, ['Staff', 'Doctor'])) {
+        if ($user && in_array($user->role?->name, ['Staff', 'Doctor'])) {
             $followups->where('doctor_id', $user->id);
         }
 
@@ -311,7 +311,7 @@ class FollowupController extends Controller
                 ->where('branch_id', $patient->branch_id);
         }
 
-        if (in_array($user->role->name, ['Staff', 'Doctor'])) {
+        if (in_array($user->role?->name, ['Staff', 'Doctor'])) {
             $query->where('doctor_id', $user->id);
         }
         $hasDataTable = $request->has('length') || $request->has('start') || $request->has('draw');

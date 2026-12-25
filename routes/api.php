@@ -406,7 +406,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::middleware('auth:api')->get('/doctors', function (Request $request) {
         $user = $request->user();
         $userId = $user->id;
-        $role = $user->role->name;
+        $role = $user->role?->name;
 
         $branchId = $request->get('branch_id'); // get branch_id from request
 

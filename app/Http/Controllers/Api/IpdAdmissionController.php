@@ -106,7 +106,7 @@ class IpdAdmissionController extends Controller
         }
 
         // ✅ Doctor restriction
-        if ($user && $user->role->name === 'Doctor') {
+        if ($user && $user->role?->name === 'Doctor') {
             $query->where('doctor_id', $user->id);
         }
 

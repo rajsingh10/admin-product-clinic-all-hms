@@ -28,7 +28,7 @@ class ExpenseController extends Controller
     }
 
     $user = \Illuminate\Support\Facades\Auth::user();
-    if ($user && in_array($user->role->name, ['Staff', 'Doctor'])) {
+    if ($user && in_array($user->role?->name, ['Staff', 'Doctor'])) {
         $expenses->where('user_id', $user->id);
     }
 
@@ -154,7 +154,7 @@ public function index(Request $request)
     }
 
     $user = \Illuminate\Support\Facades\Auth::user();
-    if ($user && in_array($user->role->name, ['Staff', 'Doctor'])) {
+    if ($user && in_array($user->role?->name, ['Staff', 'Doctor'])) {
         $query->where('user_id', $user->id);
     }
 
