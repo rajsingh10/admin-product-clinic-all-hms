@@ -96,7 +96,7 @@ class OtProcedureController extends Controller
         }
 
         // ✅ Filter if doctor
-        if ($user->role->name === 'Doctor') {
+        if ($user->role?->name === 'Doctor') {
             $query->where('doctor_id', $user->id);
         }
 

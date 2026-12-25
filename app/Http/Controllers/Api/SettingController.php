@@ -64,7 +64,7 @@ class SettingController extends Controller
     public function notificationView(Request $request)
     {
         $user = Auth::user();
-        $userRole = $user->role->name ?? null;
+        $userRole = $user->role?->name ?? null;
 
         if ($userRole == 'Admin') {
             // Admin can see all notifications
@@ -118,7 +118,7 @@ class SettingController extends Controller
                 'message' => 'Notification is already marked as read',
             ]);
         }
-        if ($notification->receiver_id != Auth::user()->id && Auth::user()->role->name != 'Admin') {
+        if ($notification->receiver_id != Auth::user()->id && Auth::user()?->role?->name != 'Admin') {
             return response()->json([
                 'status' => false,
                 'message' => 'You are not authorized to mark this notification as read',
