@@ -13,6 +13,22 @@
 
         <div class="card border-0 shadow-sm">
             <div class="card-body">
+                <p class="text-muted small mb-2">Choose how sale bills &amp; notifications should be sent on WhatsApp.</p>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <a href="{{ route('sms.template') }}" class="d-block text-decoration-none text-dark border rounded p-3 h-100" style="border-color: #e2e8f0 !important;">
+                            <div class="fw-bold" style="font-size: 15px;">WhatsApp Business API</div>
+                            <div class="text-muted small">Current Cloud API credentials and approved templates.</div>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100 position-relative" style="border: 2px solid #22c55e !important; background: #f0fdf4;">
+                            <div class="fw-bold" style="font-size: 15px;">Personal WhatsApp</div>
+                            <div class="text-muted small">Scan QR (WhatsApp Web style) and send custom text + invoice PDF.</div>
+                            <span class="position-absolute top-50 end-0 translate-middle-y me-3 text-success fs-5"><i class="fas fa-check-circle"></i></span>
+                        </div>
+                    </div>
+                </div>
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <h5 class="mb-0 fw-bold">Personal WhatsApp</h5>
                     <span id="waStatusBadge" class="badge bg-secondary ms-2">Checking...</span>
@@ -61,15 +77,11 @@
                         <div class="border rounded p-3 text-center bg-light" style="border-style: dashed !important; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                             <div id="waQrBox" class="d-none">
                                 <img id="waQrImg" src="" alt="WhatsApp QR" class="img-fluid bg-white p-2 rounded border" style="max-width: 230px;">
-                                <div class="text-muted small mt-2">Open WhatsApp &rarr; Linked Devices &rarr; Link a Device</div>
                             </div>
                             <div id="waQrPlaceholder" class="text-muted small">
                                 <i class="fas fa-qrcode fa-3x mb-2 text-secondary"></i>
                                 <div>Click <strong>Connect</strong> to generate QR code</div>
                             </div>
-                            <button type="button" id="btnWaRefresh" class="btn btn-outline-primary btn-sm mt-3">
-                                <span class="btn-text"><i class="fas fa-sync-alt me-1"></i>Refresh Status</span>
-                            </button>
                         </div>
                     </div>
 
@@ -109,10 +121,60 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex justify-content-end">
+                            <div class="d-flex justify-content-end mb-4">
                                 <button type="submit" id="btnSaveWaSettings" class="btn btn-warning text-white fw-semibold">
                                     <span class="btn-text"><i class="fas fa-save me-1"></i>Save Message</span>
                                 </button>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label fw-semibold mb-0">Patient Message</label>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="lead_message_enabled" name="lead_message_enabled" value="1">
+                                        <label class="form-check-label small" for="lead_message_enabled">Enabled</label>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    @foreach(['{Firm_Name}', '{Patient_Name}', '{Patient_Phone}', '{Doctor_Name}'] as $tag)
+                                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2 wa-var-pill" data-target="#lead_message_template" data-tag="{{ $tag }}" style="font-size: 11px;">{{ $tag }}</button>
+                                    @endforeach
+                                </div>
+                                <textarea class="form-control" id="lead_message_template" name="lead_message_template" rows="3" placeholder="Hello {Patient_Name}, welcome to {Firm_Name}..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label fw-semibold mb-0">Appointment Message</label>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="meeting_message_enabled" name="meeting_message_enabled" value="1">
+                                        <label class="form-check-label small" for="meeting_message_enabled">Enabled</label>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    @foreach(['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Appointment_Date}', '{Appointment_Time}'] as $tag)
+                                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2 wa-var-pill" data-target="#meeting_message_template" data-tag="{{ $tag }}" style="font-size: 11px;">{{ $tag }}</button>
+                                    @endforeach
+                                </div>
+                                <textarea class="form-control" id="meeting_message_template" name="meeting_message_template" rows="3" placeholder="Hello {Patient_Name}, your appointment is scheduled on {Appointment_Date}..."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label fw-semibold mb-0">Followup Message</label>
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="followup_message_enabled" name="followup_message_enabled" value="1">
+                                        <label class="form-check-label small" for="followup_message_enabled">Enabled</label>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    @foreach(['{Firm_Name}', '{Patient_Name}', '{Followup_Date}', '{Notes}'] as $tag)
+                                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2 wa-var-pill" data-target="#followup_message_template" data-tag="{{ $tag }}" style="font-size: 11px;">{{ $tag }}</button>
+                                    @endforeach
+                                </div>
+                                <textarea class="form-control" id="followup_message_template" name="followup_message_template" rows="3" placeholder="Hello {Patient_Name}, your followup is scheduled on {Followup_Date}..."></textarea>
                             </div>
                         </form>
                     </div>
@@ -139,6 +201,34 @@ $(function() {
         } else {
             $btn.prop('disabled', false).html($btn.data('orig') || $btn.html());
         }
+    }
+
+    let waPollTimer = null;
+
+    function stopPolling() {
+        if (waPollTimer) {
+            clearInterval(waPollTimer);
+            waPollTimer = null;
+        }
+    }
+
+    function startPolling() {
+        stopPolling();
+        waPollTimer = setInterval(function() {
+            $.ajax({
+                url: '/api/personal-whatsapp/status',
+                type: 'GET',
+                headers: apiHeaders,
+                success: function(res) {
+                    const d = res.data || res;
+                    renderStatus(d);
+                    if (d && (d.connected || d.already_logged)) {
+                        stopPolling();
+                        toast('success', 'WhatsApp connected!');
+                    }
+                }
+            });
+        }, 3000);
     }
 
     function renderStatus(data) {
@@ -185,6 +275,12 @@ $(function() {
                     $('#copy_to_self').prop('checked', !!res.data.copy_to_self);
                     $('#attach_pdf').prop('checked', !!res.data.attach_pdf);
                     $('#message_template').val(res.data.message_template || '');
+                    $('#lead_message_enabled').prop('checked', !!res.data.lead_message_enabled);
+                    $('#lead_message_template').val(res.data.lead_message_template || '');
+                    $('#meeting_message_enabled').prop('checked', !!res.data.meeting_message_enabled);
+                    $('#meeting_message_template').val(res.data.meeting_message_template || '');
+                    $('#followup_message_enabled').prop('checked', !!res.data.followup_message_enabled);
+                    $('#followup_message_template').val(res.data.followup_message_template || '');
                     renderStatus(res.data);
                 }
             }
@@ -193,7 +289,8 @@ $(function() {
 
     $('.wa-var-pill').on('click', function() {
         const tag = $(this).data('tag');
-        const $ta = $('#message_template');
+        const targetSelector = $(this).data('target') || '#message_template';
+        const $ta = $(targetSelector);
         const el = $ta[0];
         const start = el.selectionStart || 0;
         const end = el.selectionEnd || 0;
@@ -213,6 +310,9 @@ $(function() {
             data: { send_method: 'personal', connect: 1, init_session: 1 },
             success: function(res) {
                 renderStatus(res.data || {});
+                if (!(res.data && (res.data.connected || res.data.already_logged))) {
+                    startPolling();
+                }
                 toast('success', res.message || 'QR session started');
             },
             error: function(xhr) {
@@ -277,7 +377,13 @@ $(function() {
                 send_to_party: $('#send_to_party').is(':checked') ? 1 : 0,
                 copy_to_self: $('#copy_to_self').is(':checked') ? 1 : 0,
                 attach_pdf: $('#attach_pdf').is(':checked') ? 1 : 0,
-                message_template: $('#message_template').val()
+                message_template: $('#message_template').val(),
+                lead_message_enabled: $('#lead_message_enabled').is(':checked') ? 1 : 0,
+                lead_message_template: $('#lead_message_template').val(),
+                meeting_message_enabled: $('#meeting_message_enabled').is(':checked') ? 1 : 0,
+                meeting_message_template: $('#meeting_message_template').val(),
+                followup_message_enabled: $('#followup_message_enabled').is(':checked') ? 1 : 0,
+                followup_message_template: $('#followup_message_template').val()
             },
             success: function(res) {
                 toast('success', res.message || 'Settings saved');
