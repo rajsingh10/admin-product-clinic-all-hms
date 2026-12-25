@@ -1186,7 +1186,7 @@
                         @endforeach
                     </div>
                 </li>
-            @elseif (optional(auth()->user()->role)->name !== 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
+            @elseif (auth()->user()->role->name !== 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
                 <li class="nav-item">
                     <a href="#" class="btn custom-btn d-flex align-items-center">
                         <i class="fa-solid fa-building"></i>
