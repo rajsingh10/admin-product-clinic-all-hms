@@ -13,7 +13,7 @@ return new class extends Migration
                 $table->id();
                 $table->string('name');
                 $table->text('description')->nullable();
-                $table->foreignId('template_id')->nullable()->constrained('whatsapp_message_templates')->onDelete('set null');
+                $table->foreignId('template_id')->nullable()->index();
                 $table->enum('type', ['broadcast', 'drip', 'scheduled'])->default('broadcast');
                 $table->text('message')->nullable();
                 $table->enum('status', ['draft', 'scheduled', 'sending', 'completed', 'cancelled'])->default('draft');

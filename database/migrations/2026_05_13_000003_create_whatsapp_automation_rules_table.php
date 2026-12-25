@@ -14,7 +14,7 @@ return new class extends Migration
                 $table->string('name');
                 $table->enum('trigger_type', ['keyword', 'welcome', 'faq', 'drip', 'followup', 'scheduled'])->default('keyword');
                 $table->text('trigger_keywords')->nullable();
-                $table->foreignId('template_id')->nullable()->constrained('whatsapp_message_templates')->onDelete('set null');
+                $table->foreignId('template_id')->nullable()->index();
                 $table->text('response_message')->nullable();
                 $table->boolean('is_active')->default(true);
                 $table->integer('priority')->default(0);

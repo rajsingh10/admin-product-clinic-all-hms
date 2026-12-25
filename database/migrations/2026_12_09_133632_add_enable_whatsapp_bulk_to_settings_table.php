@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('settings', function (Blueprint $table) {
-            $table->boolean('enable_whatsapp_bulk')->default(1)->after('enable_event_calendar');
+            $table->boolean('enable_whatsapp_bulk')->default(1);
         });
     }
 

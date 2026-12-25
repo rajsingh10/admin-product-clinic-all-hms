@@ -11,7 +11,7 @@ return new class extends Migration
         if (! Schema::hasTable('whatsapp_messages')) {
             Schema::create('whatsapp_messages', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('conversation_id')->constrained('whatsapp_conversations')->onDelete('cascade');
+                $table->foreignId('conversation_id')->index();
                 $table->unsignedBigInteger('lead_id')->nullable()->index();
                 $table->enum('direction', ['incoming', 'outgoing'])->default('incoming');
                 $table->text('message');

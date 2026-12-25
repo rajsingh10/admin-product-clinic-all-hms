@@ -17,7 +17,7 @@ return new class extends Migration
                 $table->string('contact_name')->nullable();
                 $table->string('profile_picture')->nullable();
                 $table->enum('status', ['open', 'closed', 'archived'])->default('open');
-                $table->foreignId('assigned_user_id')->nullable()->constrained('users')->onDelete('set null');
+                $table->foreignId('assigned_user_id')->nullable()->index();
                 $table->integer('unread_count')->default(0);
                 $table->timestamp('last_message_at')->nullable();
                 $table->timestamp('last_read_at')->nullable();
