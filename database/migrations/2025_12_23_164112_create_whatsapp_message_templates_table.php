@@ -8,7 +8,8 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('whatsapp_message_templates', function (Blueprint $table) {
+        if (!Schema::hasTable('whatsapp_message_templates')) {
+            Schema::create('whatsapp_message_templates', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('facebook_app_configuration_id')->nullable();
             $table->unsignedBigInteger('branch_id')->nullable();
@@ -29,6 +30,7 @@ return new class extends Migration
             $table->foreign('branch_id')->references('id')->on('users')->onDelete('cascade');
             $table->index(['branch_id', 'isDeleted']);
         });
+        }
     }
 
     public function down(): void
