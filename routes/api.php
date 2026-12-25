@@ -668,3 +668,10 @@ Route::get('/get-payment-details', [\App\Http\Controllers\Api\AccountLedgerContr
 Route::get('/purchase_list', [\App\Http\Controllers\Api\PurchaseController::class, 'purchase_list']);
 Route::get('/purchase_get/{id}', [\App\Http\Controllers\Api\PurchaseController::class, 'showPurchase']);
 Route::match(['post', 'delete'], '/purchase_delete', [\App\Http\Controllers\Api\PurchaseController::class, 'purchase_delete']);
+
+// Personal WhatsApp API Routes
+Route::get('/personal-whatsapp', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'show']);
+Route::post('/personal-whatsapp', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'save']);
+Route::get('/personal-whatsapp/status', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'status']);
+Route::get('/personal-whatsapp/qr', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'qr']);
+Route::post('/personal-whatsapp/logout', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'logout']);
