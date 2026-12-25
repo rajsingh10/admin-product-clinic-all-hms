@@ -15,9 +15,26 @@
             <div class="card-body">
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <h5 class="mb-0 fw-bold">Personal WhatsApp</h5>
-                    <span id="waStatusBadge" class="badge bg-secondary">Checking...</span>
+                    <span id="waStatusBadge" class="badge bg-secondary ms-2">Checking...</span>
                 </div>
                 <p class="text-muted small mb-3">Scan QR to link your phone. Sale bills will send this message with the invoice PDF.</p>
+
+                <div class="border rounded p-3 mb-3 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div>
+                            <div class="fw-semibold" style="font-size: 13.5px;">Personal WhatsApp daily usage</div>
+                            <div id="waUsageText" class="text-muted small">0 of 100 messages sent today</div>
+                        </div>
+                        <span id="waRemainingBadge" class="badge rounded-pill" style="background: #dcfce7; color: #15803d; font-weight: 600;">100 REMAINING</span>
+                    </div>
+                    <div class="progress my-2" style="height: 6px; background: #e2e8f0;">
+                        <div id="waUsageBar" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 11.5px;">
+                        <span id="waUsageStatus">Personal WhatsApp disconnected</span>
+                        <span id="waUsageReset">Resets tomorrow, 12:00 am</span>
+                    </div>
+                </div>
 
                 <div class="d-flex align-items-center justify-content-between border rounded p-3 mb-4" style="max-width: 460px; border-color: #bbf7d0 !important; background: #f0fdf4;">
                     <div class="d-flex align-items-center gap-3">
@@ -93,8 +110,8 @@
                             </div>
 
                             <div class="d-flex justify-content-end">
-                                <button type="submit" id="btnSaveWaSettings" class="btn btn-primary">
-                                    <span class="btn-text"><i class="fas fa-save me-1"></i>Save Settings</span>
+                                <button type="submit" id="btnSaveWaSettings" class="btn btn-warning text-white fw-semibold">
+                                    <span class="btn-text"><i class="fas fa-save me-1"></i>Save Message</span>
                                 </button>
                             </div>
                         </form>
@@ -126,6 +143,15 @@ $(function() {
 
     function renderStatus(data) {
         const connected = !!(data && (data.connected || data.already_logged));
+        const sent = parseInt((data && (data.daily_sent ?? data.messages_sent_today)) || 0, 10);
+        const limit = parseInt((data && data.daily_limit) || 100, 10);
+        const remaining = Math.max(0, limit - sent);
+        const pct = limit > 0 ? Math.min(100, Math.round((sent / limit) * 100)) : 0;
+        $('#waUsageText').text(sent + ' of ' + limit + ' messages sent today');
+        $('#waRemainingBadge').text(remaining + ' REMAINING');
+        $('#waUsageBar').css('width', pct + '%');
+        $('#waUsageStatus').text(connected ? ('Connected: ' + (data.connected_phone || 'Active')) : 'Personal WhatsApp disconnected');
+
         if (connected) {
             $('#waStatusBadge').removeClass('bg-secondary bg-danger').addClass('bg-success').text('Connected');
             $('#waConnectedText').text('Connected: ' + (data.connected_phone || 'Active'));
