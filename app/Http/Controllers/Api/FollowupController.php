@@ -577,11 +577,12 @@ class FollowupController extends Controller
                             [$firmName, $patientName ?? 'Patient', $doctorFullName ?? 'Doctor', $treatment->name ?? '', $followupDateTime ?? '', $request->followup_type ?? '', $request->comments ?? ''],
                             $template
                         );
+                        $branchId = (int) ($request->branch_id ?? 1);
                         if (!empty($patientPhone)) {
-                            \App\Services\PersonalWhatsAppService::sendText($waSetting, $patientPhone, $msg);
+                            \App\Services\PersonalWhatsAppService::sendPersonalTextMessage($branchId, (string) $patientPhone, $msg);
                         }
                         if (!empty($doctorPhone)) {
-                            \App\Services\PersonalWhatsAppService::sendText($waSetting, $doctorPhone, $msg);
+                            \App\Services\PersonalWhatsAppService::sendPersonalTextMessage($branchId, (string) $doctorPhone, $msg);
                         }
                     }
                 } catch (\Throwable $waEx) {

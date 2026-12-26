@@ -543,6 +543,27 @@
         #configTabsContent > .tab-pane.active {
             display: block;
         }
+
+        #personalWhatsappSection textarea.form-control {
+            border-radius: 6px !important;
+        }
+
+        #personalWhatsappSection .btn-submit,
+        #configForm .btn-submit {
+            background-color: #ff9f43 !important;
+            border-color: #ff9f43 !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 6px !important;
+        }
+
+        #personalWhatsappSection .btn-submit:hover,
+        #configForm .btn-submit:hover {
+            background-color: #e08b36 !important;
+            border-color: #e08b36 !important;
+            color: #ffffff !important;
+        }
     </style>
 
     <div class="page-wrapper">

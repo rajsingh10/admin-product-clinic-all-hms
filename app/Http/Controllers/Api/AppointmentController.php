@@ -686,11 +686,14 @@ class AppointmentController extends Controller
                         [$firmName, $patient->name ?? 'Patient', $doctor->name ?? 'Doctor', $treatment->name ?? '', $request->date ?? '', $request->appoint_type ?? '', $request->status ?? ''],
                         $template
                     );
-                    if (!empty($patient->phone ?? $patient->mobile ?? null)) {
-                        \App\Services\PersonalWhatsAppService::sendText($waSetting, $patient->phone ?? $patient->mobile, $msg);
+                    $branchId = (int) ($request->branch_id ?? 1);
+                    $patientPhone = $patient->phone ?? $patient->mobile ?? $patient->contact_no ?? null;
+                    $doctorPhone = $doctor->phone ?? $doctor->mobile ?? $doctor->contact_no ?? null;
+                    if (!empty($patientPhone)) {
+                        \App\Services\PersonalWhatsAppService::sendPersonalTextMessage($branchId, (string) $patientPhone, $msg);
                     }
-                    if (!empty($doctor->phone ?? $doctor->mobile ?? null)) {
-                        \App\Services\PersonalWhatsAppService::sendText($waSetting, $doctor->phone ?? $doctor->mobile, $msg);
+                    if (!empty($doctorPhone)) {
+                        \App\Services\PersonalWhatsAppService::sendPersonalTextMessage($branchId, (string) $doctorPhone, $msg);
                     }
                 }
             } catch (\Throwable $waEx) {
