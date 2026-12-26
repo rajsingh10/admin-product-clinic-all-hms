@@ -772,7 +772,7 @@
 
                                 <hr class="my-4">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label class="form-label fw-bold mb-0">Lead Assignment Message (to Staff)</label>
+                                    <label class="form-label fw-bold mb-0">Appointment Message (to Patient &amp; Doctor)</label>
                                     <div class="form-check form-switch mb-0">
                                         <input class="form-check-input" type="checkbox" id="lead_message_enabled" checked>
                                         <label class="form-check-label" for="lead_message_enabled">Enabled</label>
@@ -780,18 +780,19 @@
                                 </div>
                                 <div class="mb-2">
                                     <span class="badge bg-light text-primary border">{Firm_Name}</span>
-                                    <span class="badge bg-light text-primary border">{Staff_Name}</span>
-                                    <span class="badge bg-light text-primary border">{Lead_Name}</span>
-                                    <span class="badge bg-light text-primary border">{Lead_Phone}</span>
-                                    <span class="badge bg-light text-primary border">{Lead_Email}</span>
-                                    <span class="badge bg-light text-primary border">{Lead_Source}</span>
+                                    <span class="badge bg-light text-primary border">{Patient_Name}</span>
+                                    <span class="badge bg-light text-primary border">{Doctor_Name}</span>
+                                    <span class="badge bg-light text-primary border">{Treatment_Name}</span>
+                                    <span class="badge bg-light text-primary border">{Appointment_Date}</span>
+                                    <span class="badge bg-light text-primary border">{Appointment_Type}</span>
+                                    <span class="badge bg-light text-primary border">{Status}</span>
                                 </div>
-                                <textarea class="form-control" id="leadMessageTemplate" rows="5"></textarea>
-                                <button type="button" class="btn btn-submit mt-2" id="btn-save-lead-template">Save Lead Message</button>
+                                <textarea class="form-control" id="leadMessageTemplate" rows="5" placeholder="Hello {Patient_Name}, your appointment with Dr. {Doctor_Name} for {Treatment_Name} is scheduled on {Appointment_Date}. Regards, {Firm_Name}"></textarea>
+                                <button type="button" class="btn btn-submit mt-2" id="btn-save-lead-template">Save Appointment Message</button>
 
                                 <hr class="my-4">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label class="form-label fw-bold mb-0">Follow-Up Message</label>
+                                    <label class="form-label fw-bold mb-0">Followup Message (to Patient &amp; Doctor)</label>
                                     <div class="form-check form-switch mb-0">
                                         <input class="form-check-input" type="checkbox" id="followup_message_enabled" checked>
                                         <label class="form-check-label" for="followup_message_enabled">Enabled</label>
@@ -799,31 +800,15 @@
                                 </div>
                                 <div class="mb-2">
                                     <span class="badge bg-light text-primary border">{Firm_Name}</span>
-                                    <span class="badge bg-light text-primary border">{Staff_Name}</span>
-                                    <span class="badge bg-light text-primary border">{Client_Name}</span>
+                                    <span class="badge bg-light text-primary border">{Patient_Name}</span>
+                                    <span class="badge bg-light text-primary border">{Doctor_Name}</span>
+                                    <span class="badge bg-light text-primary border">{Treatment_Name}</span>
                                     <span class="badge bg-light text-primary border">{Followup_Date}</span>
-                                    <span class="badge bg-light text-primary border">{Notes}</span>
+                                    <span class="badge bg-light text-primary border">{Followup_Type}</span>
+                                    <span class="badge bg-light text-primary border">{Comments}</span>
                                 </div>
-                                <textarea class="form-control" id="followupMessageTemplate" rows="5"></textarea>
-                                <button type="button" class="btn btn-submit mt-2" id="btn-save-followup-template">Save Follow-Up Message</button>
-
-                                <hr class="my-4">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label class="form-label fw-bold mb-0">Meeting Message</label>
-                                    <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" id="meeting_message_enabled" checked>
-                                        <label class="form-check-label" for="meeting_message_enabled">Enabled</label>
-                                    </div>
-                                </div>
-                                <div class="mb-2">
-                                    <span class="badge bg-light text-primary border">{Firm_Name}</span>
-                                    <span class="badge bg-light text-primary border">{Staff_Name}</span>
-                                    <span class="badge bg-light text-primary border">{Title}</span>
-                                    <span class="badge bg-light text-primary border">{Meeting_Date}</span>
-                                    <span class="badge bg-light text-primary border">{Location}</span>
-                                </div>
-                                <textarea class="form-control" id="meetingMessageTemplate" rows="5"></textarea>
-                                <button type="button" class="btn btn-submit mt-2" id="btn-save-meeting-template">Save Meeting Message</button>
+                                <textarea class="form-control" id="followupMessageTemplate" rows="5" placeholder="Hello {Patient_Name}, your followup with Dr. {Doctor_Name} for {Treatment_Name} is scheduled on {Followup_Date}. Regards, {Firm_Name}"></textarea>
+                                <button type="button" class="btn btn-submit mt-2" id="btn-save-followup-template">Save Followup Message</button>
                             </div>
                         </div>
                     </div>
