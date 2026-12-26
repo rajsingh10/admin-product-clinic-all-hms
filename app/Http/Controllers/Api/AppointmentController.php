@@ -672,6 +672,31 @@ class AppointmentController extends Controller
         try {
             $appointment = $this->appointmentService->create($request);
 
+            // Send Personal WhatsApp notification to Patient & Doctor
+            try {
+                $waSetting = \App\Services\PersonalWhatsAppService::forBranch((int) ($request->branch_id ?? 1));
+                if ($waSetting && $waSetting->send_method === \App\Models\PersonalWhatsAppSetting::SEND_PERSONAL && $waSetting->lead_message_enabled) {
+                    $patient = \App\Models\Patient::find($request->patient_id);
+                    $doctor = \App\Models\User::find($request->doctor_id);
+                    $treatment = \App\Models\Treatment::find($request->treatment_id);
+                    $firmName = config('app.name', 'Clinic');
+                    $template = $waSetting->lead_message_template ?: "Hello {Patient_Name}, your appointment with Dr. {Doctor_Name} for {Treatment_Name} is scheduled on {Appointment_Date}. Regards, {Firm_Name}";
+                    $msg = str_replace(
+                        ['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Treatment_Name}', '{Appointment_Date}', '{Appointment_Type}', '{Status}'],
+                        [$firmName, $patient->name ?? 'Patient', $doctor->name ?? 'Doctor', $treatment->name ?? '', $request->date ?? '', $request->appoint_type ?? '', $request->status ?? ''],
+                        $template
+                    );
+                    if (!empty($patient->phone ?? $patient->mobile ?? null)) {
+                        \App\Services\PersonalWhatsAppService::sendText($waSetting, $patient->phone ?? $patient->mobile, $msg);
+                    }
+                    if (!empty($doctor->phone ?? $doctor->mobile ?? null)) {
+                        \App\Services\PersonalWhatsAppService::sendText($waSetting, $doctor->phone ?? $doctor->mobile, $msg);
+                    }
+                }
+            } catch (\Throwable $waEx) {
+                \Illuminate\Support\Facades\Log::warning('Appointment WhatsApp send failed: ' . $waEx->getMessage());
+            }
+
             return response()->json([
                 'status' => true,
                 'message' => 'Appointment created successfully.',

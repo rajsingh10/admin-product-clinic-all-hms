@@ -565,6 +565,28 @@ class FollowupController extends Controller
                     $patientSms = "Dear {$patientName}, your follow-up with Dr. {$doctorFullName} is scheduled on {$followupDateTime}.";
                     $smsService->send_sms($patientPhone, $patientSms);
                 }
+
+                // Send Personal WhatsApp notification to Patient & Doctor
+                try {
+                    $waSetting = \App\Services\PersonalWhatsAppService::forBranch((int) ($request->branch_id ?? 1));
+                    if ($waSetting && $waSetting->send_method === \App\Models\PersonalWhatsAppSetting::SEND_PERSONAL && $waSetting->followup_message_enabled) {
+                        $firmName = config('app.name', 'Clinic');
+                        $template = $waSetting->followup_message_template ?: "Hello {Patient_Name}, your followup with Dr. {Doctor_Name} is scheduled on {Followup_Date}. Regards, {Firm_Name}";
+                        $msg = str_replace(
+                            ['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Treatment_Name}', '{Followup_Date}', '{Followup_Type}', '{Comments}'],
+                            [$firmName, $patientName ?? 'Patient', $doctorFullName ?? 'Doctor', $treatment->name ?? '', $followupDateTime ?? '', $request->followup_type ?? '', $request->comments ?? ''],
+                            $template
+                        );
+                        if (!empty($patientPhone)) {
+                            \App\Services\PersonalWhatsAppService::sendText($waSetting, $patientPhone, $msg);
+                        }
+                        if (!empty($doctorPhone)) {
+                            \App\Services\PersonalWhatsAppService::sendText($waSetting, $doctorPhone, $msg);
+                        }
+                    }
+                } catch (\Throwable $waEx) {
+                    \Illuminate\Support\Facades\Log::warning('Followup WhatsApp send failed: ' . $waEx->getMessage());
+                }
             }
 
             return response()->json([
