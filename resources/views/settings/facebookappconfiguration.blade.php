@@ -535,6 +535,14 @@
             min-height: 180px;
             font-family: inherit;
         }
+
+        #configTabsContent > .tab-pane {
+            display: none;
+        }
+
+        #configTabsContent > .tab-pane.active {
+            display: block;
+        }
     </style>
 
     <div class="page-wrapper">
