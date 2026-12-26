@@ -537,6 +537,7 @@
         }
     </style>
 
+    <div class="page-wrapper">
     <div class="content">
         <div class="page-header">
             <div class="page-title">
@@ -825,6 +826,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 @endsection
 
