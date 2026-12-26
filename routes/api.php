@@ -668,3 +668,23 @@ Route::get('/get-payment-details', [\App\Http\Controllers\Api\AccountLedgerContr
 Route::get('/purchase_list', [\App\Http\Controllers\Api\PurchaseController::class, 'purchase_list']);
 Route::get('/purchase_get/{id}', [\App\Http\Controllers\Api\PurchaseController::class, 'showPurchase']);
 Route::match(['post', 'delete'], '/purchase_delete', [\App\Http\Controllers\Api\PurchaseController::class, 'purchase_delete']);
+
+// WhatsApp Configuration & Personal WhatsApp API Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/facebook-app-configurations', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'index'])->name('facebook-app-configurations.index');
+    Route::post('/facebook-app-configurations', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'store'])->name('facebook-app-configurations.store');
+    Route::get('/facebook-app-configurations/message-templates', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'getMessageTemplates'])->name('facebook-app-configurations.message-templates');
+    Route::post('/facebook-app-configurations/store-templates', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'storeTemplates'])->name('facebook-app-configurations.store-templates');
+    Route::get('/facebook-app-configurations/stored-templates', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'getStoredTemplates'])->name('facebook-app-configurations.stored-templates');
+    Route::put('/facebook-app-configurations/templates/{templateId}/toggle-status', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'toggleTemplateStatus'])->name('facebook-app-configurations.toggle-template-status');
+    Route::put('/facebook-app-configurations/templates/{templateId}/update-use-for', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'updateTemplateUseFor'])->name('facebook-app-configurations.update-template-use-for');
+    Route::get('/facebook-app-configurations/{id}', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'show'])->name('facebook-app-configurations.show');
+    Route::put('/facebook-app-configurations/{id}', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'update'])->name('facebook-app-configurations.update');
+    Route::delete('/facebook-app-configurations/{id}', [\App\Http\Controllers\Api\FacebookAppConfigurationController::class, 'destroy'])->name('facebook-app-configurations.destroy');
+
+    Route::get('/personal-whatsapp', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'show']);
+    Route::post('/personal-whatsapp', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'save']);
+    Route::get('/personal-whatsapp/status', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'status']);
+    Route::get('/personal-whatsapp/qr', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'qr']);
+    Route::post('/personal-whatsapp/logout', [\App\Http\Controllers\Api\PersonalWhatsAppController::class, 'logout']);
+});

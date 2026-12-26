@@ -1394,6 +1394,11 @@
                         <i class="fas fa-cogs icons mr-2"></i></i>
                         Settings
                     </a>
+                    <a class="dropdown-item py-2 d-flex align-items-center {{ request()->routeIs('setting.facebookappconfiguration') ? 'active' : '' }}"
+                        href="{{ route('setting.facebookappconfiguration') }}" style="font-size: 16px;">
+                        <i class="fab fa-whatsapp icons mr-2 text-success"></i>
+                        WhatsApp Configuration
+                    </a>
                 @endif
 
                 {{-- Logout Link --}}
