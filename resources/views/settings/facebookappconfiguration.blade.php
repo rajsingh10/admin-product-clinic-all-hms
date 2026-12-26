@@ -1777,6 +1777,36 @@
                 hasConfiguration = config && config.id;
             }
 
+            // Fallback tab switching in case Bootstrap 5 tab JS is not bound
+            $(document).on('click', '#configTabs .nav-link', function(e) {
+                e.preventDefault();
+                var target = $(this).attr('data-bs-target') || $(this).attr('href');
+                if (!target) return;
+
+                $('#configTabs .nav-link').removeClass('active').attr('aria-selected', 'false');
+                $(this).addClass('active').attr('aria-selected', 'true');
+
+                $('#configTabsContent .tab-pane').removeClass('show active');
+                $(target).addClass('show active');
+
+                if ($(this).attr('id') === 'templates-tab') {
+                    const configId = $("#configId").val();
+                    if (!configId || configId === '') {
+                        $("#templatesLoading").hide();
+                        $("#templatesError").hide();
+                        $("#templatesList").html(
+                            '<div class="alert alert-warning">' +
+                            '<i class="fas fa-exclamation-triangle"></i> ' +
+                            '<strong>Configuration Required:</strong> ' +
+                            'Please save your WhatsApp App Configuration in the Configuration tab first before viewing message templates.' +
+                            '</div>'
+                        );
+                        return;
+                    }
+                    loadMessageTemplates();
+                }
+            });
+
             // Load templates when templates tab is clicked
             $(document).on('shown.bs.tab', '#templates-tab', function() {
                 // Check if configuration exists before loading templates
