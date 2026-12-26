@@ -1169,7 +1169,7 @@
         @endif
         @endauth
         @auth
-            @if (auth()->user()->role->name === 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
+            @if (auth()->user()?->role?->name === 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
                 <li class="nav-item dropdown has-arrow">
                     <a href="#" id="branchDropdown"
                         class="btn custom-btn dropdown-toggle d-flex align-items-center" data-toggle="dropdown">
@@ -1186,7 +1186,7 @@
                         @endforeach
                     </div>
                 </li>
-            @elseif (auth()->user()->role->name !== 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
+            @elseif (auth()->user()?->role?->name !== 'Admin' && tenant_has_module(['Branch', 'Branches', 'Settings']))
                 <li class="nav-item">
                     <a href="#" class="btn custom-btn d-flex align-items-center">
                         <i class="fa-solid fa-building"></i>
@@ -1388,7 +1388,7 @@
                     </a>
                 @endif
 
-                @if (auth()->user()->role->name === 'Admin' && tenant_has_module('Settings'))
+                @if (auth()->user()?->role?->name === 'Admin' && tenant_has_module('Settings'))
                     <a class="dropdown-item py-2 d-flex align-items-center {{ request()->routeIs('sms.template') ? 'active' : '' }}"
                         href="{{ route('sms.template') }}" style="font-size: 16px;">
                         <i class="fas fa-cogs icons mr-2"></i></i>
