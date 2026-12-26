@@ -35,11 +35,11 @@ if [ -z "$NODE_BIN" ] || [ ! -x "$NODE_BIN" ]; then
 fi
 NODE_BIN="${NODE_BIN:-node}"
 
-SOCKET="/tmp/wa_session.sock"
+SOCKET="/tmp/travel_crm_wa_session.sock"
 HEALTHY=0
 
 # Prefer TCP localhost health (works when Node is listening on 3001)
-if curl -s --max-time 2 http://127.0.0.1:3001/health 2>/dev/null | grep -q '"status":"ok"'; then
+if curl -s --max-time 2 http://127.0.0.1:3004/health 2>/dev/null | grep -q '"status":"ok"'; then
     HEALTHY=1
 # Fallback: UNIX socket (common on Hostinger / shared hosts when TCP is flaky)
 elif [ -S "$SOCKET" ] && curl -s --max-time 2 --unix-socket "$SOCKET" http://localhost/health 2>/dev/null | grep -q '"status":"ok"'; then

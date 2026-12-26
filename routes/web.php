@@ -873,7 +873,21 @@ Route::middleware(['session.auth', 'check.permission'])->group(function () {
     Route::get('/assessment/export-csv', [AssessmentController::class, 'exportCsv'])->name('assessment.export');
     // Route::get('/export/home-advice', [HomeAdviceController::class, 'exportCsv'])->name('homeadvice.export');
     Route::get('/soap/export', [SoapController::class, 'exportCsv'])->name('soap.export');
+
+    // WhatsApp Configuration Page
+    Route::get('/setting/facebook-app-configuration', function () {
+        return view('settings.facebookappconfiguration');
+    })->name('setting.facebookappconfiguration');
 });
+
+// Public signed URL for WhatsApp invoice PDFs
+Route::get('/wa-invoice/{token}/{file}', function ($token, $file) {
+    $path = storage_path('app/public/wa_invoices/' . $token . '/' . $file);
+    if (!file_exists($path)) {
+        abort(404);
+    }
+    return response()->file($path);
+})->where('file', '[A-Za-z0-9._-]+')->name('wa.invoice.public');
 
 
 

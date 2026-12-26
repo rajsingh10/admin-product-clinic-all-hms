@@ -42,7 +42,7 @@ class CheckWhatsappServer extends Command
             $isBridgeOnline = false;
         }
 
-        $socketPath = '/tmp/wa_session.sock';
+        $socketPath = '/tmp/travel_crm_wa_session.sock';
         $socketExists = file_exists($socketPath);
         if ($socketExists) {
             $this->line("UNIX Socket: <info>ONLINE / FOUND</info> ({$socketPath})");
@@ -50,7 +50,7 @@ class CheckWhatsappServer extends Command
             $this->line("UNIX Socket: <comment>Not found</comment> ({$socketPath})");
         }
 
-        $tcpUrl = 'http://127.0.0.1:3001/health';
+        $tcpUrl = 'http://127.0.0.1:3004/health';
         $tcpStatus = false;
         $tcpData = null;
 
@@ -59,7 +59,7 @@ class CheckWhatsappServer extends Command
                 'http' => [
                     'timeout' => 2,
                     'ignore_errors' => true,
-                    'header' => 'x-session-secret: ' . config('services.whatsapp_session.secret', 'wa_session_secret_key_2026') . "\r\n",
+                    'header' => 'x-session-secret: ' . config('services.whatsapp_session.secret', 'travel_crm_wa_session_secret_2026') . "\r\n",
                 ],
             ]);
             $res = @file_get_contents($tcpUrl, false, $ctx);
@@ -77,9 +77,9 @@ class CheckWhatsappServer extends Command
         if ($tcpStatus) {
             $uptime = isset($tcpData['uptime']) ? round($tcpData['uptime']) . 's' : 'N/A';
             $sessions = $tcpData['active_sessions'] ?? 0;
-            $this->line("TCP Port 3001: <info>ONLINE</info> (Uptime: {$uptime}, Active Sessions: {$sessions})");
+            $this->line("TCP Port 3004: <info>ONLINE</info> (Uptime: {$uptime}, Active Sessions: {$sessions})");
         } else {
-            $this->line('TCP Port 3001: <comment>Blocked/Offline (Normal on some shared hosts; traffic may use UNIX socket)</comment>');
+            $this->line('TCP Port 3004: <comment>Blocked/Offline (Normal on some shared hosts; traffic may use UNIX socket)</comment>');
         }
 
         if ($isBridgeOnline) {

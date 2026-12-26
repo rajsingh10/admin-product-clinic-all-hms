@@ -16,8 +16,8 @@ class WhatsappSessionService
 
     public function __construct()
     {
-        $this->baseUrl = rtrim(config('services.whatsapp_session.url', env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3001')), '/');
-        $this->secretKey = config('services.whatsapp_session.secret', env('WHATSAPP_SESSION_SECRET', 'wa_session_secret_key_2026'));
+        $this->baseUrl = rtrim(config('services.whatsapp_session.url', env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004')), '/');
+        $this->secretKey = config('services.whatsapp_session.secret', env('WHATSAPP_SESSION_SECRET', 'travel_crm_wa_session_secret_2026'));
         $this->timeout = (int) env('WHATSAPP_SESSION_TIMEOUT', 15);
         $this->socketPath = env('WHATSAPP_SESSION_SOCKET', base_path('whatsapp-session-server/whatsapp.sock'));
     }
@@ -33,7 +33,7 @@ class WhatsappSessionService
         // Deep shared-hosting directory paths exceed this limit and cause cURL error 6.
         // Use short paths in /tmp/ to guarantee it stays well within the 108-byte limit.
         $candidates = [
-            '/tmp/wa_session.sock',
+            '/tmp/travel_crm_wa_session.sock',
             '/tmp/whatsapp.sock',
             '/tmp/whatsapp_session.sock',
             $explicit,
@@ -82,7 +82,7 @@ class WhatsappSessionService
             }
         }
 
-        // 2. Fallback to TCP (baseUrl, e.g. http://127.0.0.1:3001)
+        // 2. Fallback to TCP (baseUrl, e.g. http://127.0.0.1:3004)
         try {
             $client = Http::timeout($timeout)->withHeaders($this->getHeaders());
             $url = "{$this->baseUrl}{$endpoint}";
@@ -360,7 +360,7 @@ class WhatsappSessionService
     {
         $serverDir = base_path('whatsapp-session-server');
         $serverFile = $serverDir . '/server.js';
-        $socketPath = '/tmp/wa_session.sock';
+        $socketPath = '/tmp/travel_crm_wa_session.sock';
 
         if (!file_exists($serverFile)) {
             return [

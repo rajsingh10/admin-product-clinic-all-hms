@@ -41,4 +41,10 @@ return [
         'model' => env('GEMINI_VISION_MODEL', 'gemini-2.5-flash-lite'),
     ],
 
+    'whatsapp_session' => [
+        'url' => env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004'),
+        'secret' => env('WHATSAPP_SESSION_SECRET', 'travel_crm_wa_session_secret_2026'),
+        'timeout' => env('WHATSAPP_SESSION_TIMEOUT', 15),
+    ],
+
 ];

@@ -129,8 +129,8 @@ function recordSessionContact(sessionData, id, jid, lid, phone, name) {
 }
 
 const app = express();
-const PORT = process.env.WHATSAPP_SESSION_PORT || 3001;
-const SECRET_KEY = process.env.WHATSAPP_SESSION_SECRET || 'wa_session_secret_key_2026';
+const PORT = process.env.WHATSAPP_SESSION_PORT || 3004;
+const SECRET_KEY = process.env.WHATSAPP_SESSION_SECRET || 'travel_crm_wa_session_secret_2026';
 
 process.on('uncaughtException', (err) => {
     console.error('[Bridge] Uncaught Exception:', err.message || err);
@@ -140,7 +140,8 @@ process.on('unhandledRejection', (reason) => {
 });
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // In-memory sessions store
 // Map<string, { sock, status, qr, qrRaw, phone, name, lastActive, authDir }>
@@ -1189,7 +1190,7 @@ try {
 if (process.platform !== 'win32') {
     // Linux sockaddr_un.sun_path has a hard limit of 108 bytes; deep shared-hosting paths cause cURL error 6.
     // Use /tmp/wa_session.sock which is only 20 bytes and well within the limit.
-    const defaultSocket = fs.existsSync('/tmp') ? '/tmp/wa_session.sock' : path.join(__dirname, 'whatsapp.sock');
+    const defaultSocket = fs.existsSync('/tmp') ? '/tmp/travel_crm_wa_session.sock' : path.join(__dirname, 'whatsapp.sock');
     const SOCKET_PATH = process.env.WHATSAPP_SESSION_SOCKET || defaultSocket;
     if (fs.existsSync(SOCKET_PATH)) {
         try { fs.unlinkSync(SOCKET_PATH); } catch (e) {}
