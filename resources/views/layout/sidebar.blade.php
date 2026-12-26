@@ -1207,6 +1207,14 @@
                                 </a>
                             </li>
                         @endif
+                        @if (auth()->user()?->role?->name === 'Admin' && tenant_has_module('Settings'))
+                            <li class="sidebar-module {{ request()->routeIs('setting.facebookappconfiguration') ? 'active' : '' }}">
+                                <a href="{{ route('setting.facebookappconfiguration') }}" class="{{ request()->routeIs('setting.facebookappconfiguration') ? 'active' : '' }}">
+                                    <i class="fab fa-whatsapp icons text-success"></i>
+                                    <span>WhatsApp Configuration</span>
+                                </a>
+                            </li>
+                        @endif
                         @if (Route::has('logout'))
                             <li class="sidebar-module">
                                 <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('sidebar-logout-form').submit();">

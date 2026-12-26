@@ -546,7 +546,7 @@
                 <a href="{{ url('/setting') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-cog me-1"></i> Shop Settings
                 </a>
-                <a href="{{ route('auth.dashboard') }}" class="btn btn-added">
+                <a href="{{ url('/dashboard') }}" class="btn btn-added">
                     <i class="fas fa-arrow-left me-1"></i> Back
                 </a>
             </div>
