@@ -681,9 +681,11 @@ class AppointmentController extends Controller
                     $treatment = \App\Models\Treatment::find($request->treatment_id);
                     $firmName = config('app.name', 'Clinic');
                     $template = $waSetting->lead_message_template ?: "Hello {Patient_Name}, your appointment with Dr. {Doctor_Name} for {Treatment_Name} is scheduled on {Appointment_Date}. Regards, {Firm_Name}";
+                    $patientName = trim(($patient->first_name ?? '') . ' ' . ($patient->last_name ?? '')) ?: ($patient->name ?? $patient->full_name ?? 'Patient');
+                    $doctorName = trim(($doctor->first_name ?? '') . ' ' . ($doctor->last_name ?? '')) ?: ($doctor->name ?? $doctor->full_name ?? 'Doctor');
                     $msg = str_replace(
                         ['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Treatment_Name}', '{Appointment_Date}', '{Appointment_Type}', '{Status}'],
-                        [$firmName, $patient->name ?? 'Patient', $doctor->name ?? 'Doctor', $treatment->name ?? '', $request->date ?? '', $request->appoint_type ?? '', $request->status ?? ''],
+                        [$firmName, $patientName, $doctorName, $treatment->name ?? '', $request->date ?? '', $request->appoint_type ?? '', $request->status ?? ''],
                         $template
                     );
                     $branchId = (int) ($request->branch_id ?? 1);

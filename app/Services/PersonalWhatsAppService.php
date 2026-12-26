@@ -506,6 +506,9 @@ class PersonalWhatsAppService
 
         try {
             $res = self::bridge()->sendMessage($row->sessionId(), $phone, $message);
+            if (!empty($res['success']) && method_exists($row, 'incrementDailySent')) {
+                $row->incrementDailySent();
+            }
             return [
                 'sent' => !empty($res['success']),
                 'response' => $res,
