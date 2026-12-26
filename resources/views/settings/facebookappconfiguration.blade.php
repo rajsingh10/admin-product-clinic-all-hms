@@ -544,22 +544,22 @@
             display: block;
         }
 
-        #personalWhatsappSection textarea.form-control {
+        .card textarea.form-control {
             border-radius: 6px !important;
         }
 
-        #personalWhatsappSection .btn-submit,
-        #configForm .btn-submit {
+        .card .btn.btn-submit {
+            background: #ff9f43 !important;
             background-color: #ff9f43 !important;
             border-color: #ff9f43 !important;
             color: #ffffff !important;
-            font-weight: 600;
-            padding: 8px 18px;
+            font-weight: 600 !important;
+            padding: 8px 18px !important;
             border-radius: 6px !important;
         }
 
-        #personalWhatsappSection .btn-submit:hover,
-        #configForm .btn-submit:hover {
+        .card .btn.btn-submit:hover {
+            background: #e08b36 !important;
             background-color: #e08b36 !important;
             border-color: #e08b36 !important;
             color: #ffffff !important;
