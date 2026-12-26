@@ -42,9 +42,9 @@ return [
     ],
 
     'whatsapp_session' => [
-        'url' => env('WHATSAPP_SESSION_URL', 'http://127.0.0.1:3004'),
-        'secret' => env('WHATSAPP_SESSION_SECRET', 'travel_crm_wa_session_secret_2026'),
-        'timeout' => env('WHATSAPP_SESSION_TIMEOUT', 15),
+        'url' => env('WHATSAPP_SESSION_URL', env('WHATSAPP_BRIDGE_URL', 'http://127.0.0.1:3001')),
+        'secret' => env('WHATSAPP_SESSION_SECRET', env('WHATSAPP_BRIDGE_SECRET', 'wa_session_secret_key_2026')),
+        'timeout' => (int) env('WHATSAPP_SESSION_TIMEOUT', 15),
     ],
 
 ];

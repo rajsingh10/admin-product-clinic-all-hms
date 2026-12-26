@@ -539,11 +539,11 @@
 
     <div class="page-wrapper">
     <div class="content">
-        <div class="page-header">
+        <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <div class="page-title">
-                <h4>Configure your WhatsApp settings</h4>
+                <h4 class="mb-0">Configure your WhatsApp settings</h4>
             </div>
-            <div class="page-btn d-flex gap-2">
+            <div class="page-btn d-flex align-items-center gap-2">
                 <a href="{{ url('/setting') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-cog me-1"></i> Shop Settings
                 </a>
