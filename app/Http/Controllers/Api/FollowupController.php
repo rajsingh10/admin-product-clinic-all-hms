@@ -573,8 +573,8 @@ class FollowupController extends Controller
                         $firmName = config('app.name', 'Clinic');
                         $template = $waSetting->followup_message_template ?: "Hello {Patient_Name}, your followup with Dr. {Doctor_Name} is scheduled on {Followup_Date}. Regards, {Firm_Name}";
                         $msg = str_replace(
-                            ['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Treatment_Name}', '{Followup_Date}', '{Followup_Type}', '{Comments}'],
-                            [$firmName, $patientName ?? 'Patient', $doctorFullName ?? 'Doctor', $treatment->name ?? '', $followupDateTime ?? '', $request->followup_type ?? '', $request->comments ?? ''],
+                            ['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Treatment_Name}', '{Followup_Date}', '{Followup_Type}', '{Comments}', '{Staff_Name}', '{Client_Name}', '{Notes}'],
+                            [$firmName, $patientName ?? 'Patient', $doctorFullName ?? 'Doctor', $treatment->name ?? '', $followupDateTime ?? '', $request->followup_type ?? '', $request->comments ?? '', $doctorFullName ?? 'Doctor', $patientName ?? 'Patient', $request->comments ?? ''],
                             $template
                         );
                         $branchId = (int) ($request->branch_id ?? 1);
