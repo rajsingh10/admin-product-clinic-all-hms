@@ -570,11 +570,16 @@ class FollowupController extends Controller
                 try {
                     $waSetting = \App\Services\PersonalWhatsAppService::forBranch((int) ($request->branch_id ?? 1));
                     if ($waSetting && $waSetting->send_method === \App\Models\PersonalWhatsAppSetting::SEND_PERSONAL && $waSetting->followup_message_enabled) {
-                        $firmName = config('app.name', 'Clinic');
+                        $firmName = \App\Models\Setting::where('key', 'clinic_name')->value('value')
+                            ?: (config('app.name') && config('app.name') !== 'Laravel' ? config('app.name') : 'Clinic');
+                        $notes = trim((string) ($request->comments ?? $request->followup_type ?? ''));
+                        if ($notes === '') {
+                            $notes = '-';
+                        }
                         $template = $waSetting->followup_message_template ?: "Hello {Patient_Name}, your followup with Dr. {Doctor_Name} is scheduled on {Followup_Date}. Regards, {Firm_Name}";
                         $msg = str_replace(
                             ['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Treatment_Name}', '{Followup_Date}', '{Followup_Type}', '{Comments}', '{Staff_Name}', '{Client_Name}', '{Notes}'],
-                            [$firmName, $patientName ?? 'Patient', $doctorFullName ?? 'Doctor', $treatment->name ?? '', $followupDateTime ?? '', $request->followup_type ?? '', $request->comments ?? '', $doctorFullName ?? 'Doctor', $patientName ?? 'Patient', $request->comments ?? ''],
+                            [$firmName, $patientName ?? 'Patient', $doctorFullName ?? 'Doctor', $treatment->name ?? '', $followupDateTime ?? '', $request->followup_type ?? '', $notes, $doctorFullName ?? 'Doctor', $patientName ?? 'Patient', $notes],
                             $template
                         );
                         $branchId = (int) ($request->branch_id ?? 1);

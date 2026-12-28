@@ -679,7 +679,8 @@ class AppointmentController extends Controller
                     $patient = \App\Models\Patient::find($request->patient_id);
                     $doctor = \App\Models\User::find($request->doctor_id);
                     $treatment = \App\Models\Treatment::find($request->treatment_id);
-                    $firmName = config('app.name', 'Clinic');
+                    $firmName = \App\Models\Setting::where('key', 'clinic_name')->value('value')
+                        ?: (config('app.name') && config('app.name') !== 'Laravel' ? config('app.name') : 'Clinic');
                     $template = $waSetting->lead_message_template ?: "Hello {Patient_Name}, your appointment with Dr. {Doctor_Name} for {Treatment_Name} is scheduled on {Appointment_Date}. Regards, {Firm_Name}";
                     $patientName = trim(($patient->first_name ?? '') . ' ' . ($patient->last_name ?? '')) ?: ($patient->name ?? $patient->full_name ?? 'Patient');
                     $doctorName = trim(($doctor->first_name ?? '') . ' ' . ($doctor->last_name ?? '')) ?: ($doctor->name ?? $doctor->full_name ?? 'Doctor');
