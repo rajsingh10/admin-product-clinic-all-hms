@@ -85,6 +85,18 @@ class PersonalWhatsAppSetting extends Model
         }
     }
 
+    public function incrementDailySent(int $count = 1): void
+    {
+        $today = now()->toDateString();
+        if ($this->daily_sent_date !== $today) {
+            $this->daily_sent_date = $today;
+            $this->daily_sent_count = $count;
+        } else {
+            $this->daily_sent_count = (int) $this->daily_sent_count + $count;
+        }
+        $this->save();
+    }
+
     public function isPersonalSelected(): bool
     {
         return ($this->send_method ?: self::SEND_API) === self::SEND_PERSONAL;
