@@ -85,6 +85,21 @@ class PersonalWhatsAppSetting extends Model
         }
     }
 
+    public function dailyUsage(): array
+    {
+        $today = now()->toDateString();
+        $sent = ($this->daily_sent_date === $today) ? (int) $this->daily_sent_count : 0;
+        $limit = 100;
+        $remaining = max(0, $limit - $sent);
+
+        return [
+            'limit' => $limit,
+            'sent' => $sent,
+            'remaining' => $remaining,
+            'resets_at' => now()->addDay()->startOfDay()->format('d M Y, g:i a'),
+        ];
+    }
+
     public function incrementDailySent(int $count = 1): void
     {
         $today = now()->toDateString();

@@ -64,6 +64,7 @@ class PersonalWhatsAppService
             'bridge_online' => (bool) ($live['bridge_online'] ?? false),
             'qr' => $live['qr'] ?? null,
             'message' => $live['message'] ?? null,
+            'daily_usage' => $row->dailyUsage(),
         ];
     }
 
