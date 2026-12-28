@@ -1868,4 +1868,21 @@
 
         </script>
 
+        @if (session('whatsapp_limit_warning'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'WhatsApp Daily Limit Reached',
+                        text: @json(session('whatsapp_limit_warning')),
+                        confirmButtonColor: '#ff9f43'
+                    });
+                } else {
+                    alert(@json(session('whatsapp_limit_warning')));
+                }
+            });
+        </script>
+        @endif
+
         @include('layout.footer')

@@ -13,6 +13,8 @@ class PersonalWhatsAppSetting extends Model
 
     public const SEND_API = 'api';
     public const SEND_PERSONAL = 'personal';
+    public const DAILY_LIMIT = 100;
+    public const DAILY_SEND_LIMIT = 95;
 
     public const DEFAULT_TEMPLATE = "Greetings from {Firm_Name}\nWe are pleased to have you as a valuable customer. Please find the details of your transaction.\n\n{Transaction_Type} :\nInvoice Amount: {Invoice_Amount}\nBalance: {Transaction_Balance}\n\nThanks for doing business with us.\nRegards,\n{Firm_Name}";
 
@@ -40,6 +42,8 @@ class PersonalWhatsAppSetting extends Model
         'followup_message_template',
         'meeting_message_enabled',
         'meeting_message_template',
+        'daily_sent_count',
+        'daily_sent_date',
     ];
 
     protected $hidden = [
@@ -53,11 +57,13 @@ class PersonalWhatsAppSetting extends Model
         'lead_message_enabled' => 'boolean',
         'followup_message_enabled' => 'boolean',
         'meeting_message_enabled' => 'boolean',
+        'daily_sent_count' => 'integer',
     ];
 
     public static function ensureTable(): void
     {
         if (Schema::hasTable('personal_whatsapp_settings')) {
+            self::ensureDailyUsageColumns();
             return;
         }
 
@@ -75,6 +81,8 @@ class PersonalWhatsAppSetting extends Model
                 $table->boolean('send_to_party')->default(true);
                 $table->boolean('copy_to_self')->default(false);
                 $table->boolean('attach_pdf')->default(true);
+                $table->unsignedInteger('daily_sent_count')->default(0);
+                $table->date('daily_sent_date')->nullable();
                 $table->timestamps();
             });
         } catch (\Throwable $e) {
@@ -85,11 +93,31 @@ class PersonalWhatsAppSetting extends Model
         }
     }
 
+    public static function ensureDailyUsageColumns(): void
+    {
+        try {
+            if (! Schema::hasColumn('personal_whatsapp_settings', 'daily_sent_count')) {
+                Schema::table('personal_whatsapp_settings', function (Blueprint $table) {
+                    $table->unsignedInteger('daily_sent_count')->default(0);
+                });
+            }
+            if (! Schema::hasColumn('personal_whatsapp_settings', 'daily_sent_date')) {
+                Schema::table('personal_whatsapp_settings', function (Blueprint $table) {
+                    $table->date('daily_sent_date')->nullable();
+                });
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Could not add daily usage columns to personal_whatsapp_settings', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
     public function dailyUsage(): array
     {
         $today = now()->toDateString();
         $sent = ($this->daily_sent_date === $today) ? (int) $this->daily_sent_count : 0;
-        $limit = 100;
+        $limit = self::DAILY_LIMIT;
         $remaining = max(0, $limit - $sent);
 
         return [
@@ -98,6 +126,16 @@ class PersonalWhatsAppSetting extends Model
             'remaining' => $remaining,
             'resets_at' => now()->addDay()->startOfDay()->format('d M Y, g:i a'),
         ];
+    }
+
+    public function canSendDaily(): bool
+    {
+        return $this->dailyUsage()['sent'] < self::DAILY_SEND_LIMIT;
+    }
+
+    public function dailyLimitReachedMessage(): string
+    {
+        return "Today's Personal WhatsApp daily limit (" . self::DAILY_SEND_LIMIT . " messages) has been reached. WhatsApp sending will reset tomorrow at 12:00 am.";
     }
 
     public function incrementDailySent(int $count = 1): void

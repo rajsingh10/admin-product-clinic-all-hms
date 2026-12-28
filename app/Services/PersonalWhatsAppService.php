@@ -350,12 +350,26 @@ class PersonalWhatsAppService
             return ['success' => false, 'message' => 'Invalid phone number.'];
         }
 
+        if (! $row->canSendDaily()) {
+            $limitMsg = $row->dailyLimitReachedMessage();
+            if (function_exists('session') && session()->isStarted()) {
+                session()->flash('whatsapp_limit_warning', $limitMsg);
+            }
+            return [
+                'success' => false,
+                'pdf' => false,
+                'limit_reached' => true,
+                'message' => $limitMsg,
+            ];
+        }
+
         $sessionId = $row->sessionId();
         $bridge = self::bridge();
 
         if ($attachPdf) {
             $pdf = self::sendPdfDocument($row, $to, $text, $invoiceMeta);
             if (! empty($pdf['success'])) {
+                $row->incrementDailySent();
                 return ['success' => true, 'message' => 'Sent with PDF.', 'pdf' => true];
             }
             Log::warning('Personal WhatsApp PDF send failed; falling back to text', [
@@ -372,6 +386,8 @@ class PersonalWhatsAppService
                 'message' => $msg['message'] ?? 'Send failed.',
             ];
         }
+
+        $row->incrementDailySent();
 
         if ($attachPdf) {
             $fileLabel = (string) data_get($invoiceMeta, 'file_name', 'Sale Invoice.pdf');
@@ -503,6 +519,14 @@ class PersonalWhatsAppService
         $phone = self::toNumber($toPhone);
         if (!$phone) {
             return ['sent' => false, 'reason' => 'invalid_phone'];
+        }
+
+        if (!$row->canSendDaily()) {
+            $limitMsg = $row->dailyLimitReachedMessage();
+            if (function_exists('session') && session()->isStarted()) {
+                session()->flash('whatsapp_limit_warning', $limitMsg);
+            }
+            return ['sent' => false, 'limit_reached' => true, 'reason' => $limitMsg];
         }
 
         try {
