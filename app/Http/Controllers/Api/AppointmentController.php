@@ -676,14 +676,14 @@ class AppointmentController extends Controller
             try {
                 $waSetting = \App\Services\PersonalWhatsAppService::forBranch((int) ($request->branch_id ?? 1));
                 if ($waSetting && $waSetting->send_method === \App\Models\PersonalWhatsAppSetting::SEND_PERSONAL && $waSetting->lead_message_enabled) {
-                    $patient = \App\Models\Patient::find($request->patient_id);
+                    $patient = \App\Models\Patients::find($request->patient_id);
                     $doctor = \App\Models\User::find($request->doctor_id);
                     $treatment = \App\Models\Treatment::find($request->treatment_id);
                     $firmName = \App\Models\Setting::where('key', 'clinic_name')->value('value')
                         ?: (config('app.name') && config('app.name') !== 'Laravel' ? config('app.name') : 'Clinic');
                     $template = $waSetting->lead_message_template ?: "Hello {Patient_Name}, your appointment with Dr. {Doctor_Name} for {Treatment_Name} is scheduled on {Appointment_Date}. Regards, {Firm_Name}";
-                    $patientName = trim(($patient->first_name ?? '') . ' ' . ($patient->last_name ?? '')) ?: ($patient->name ?? $patient->full_name ?? 'Patient');
-                    $doctorName = trim(($doctor->first_name ?? '') . ' ' . ($doctor->last_name ?? '')) ?: ($doctor->name ?? $doctor->full_name ?? 'Doctor');
+                    $patientName = trim((string) ($patient->fullname ?? $patient->full_name ?? $patient->name ?? trim(($patient->first_name ?? '') . ' ' . ($patient->last_name ?? '')))) ?: 'Patient';
+                    $doctorName = trim((string) ($doctor->fullname ?? $doctor->full_name ?? $doctor->name ?? trim(($doctor->first_name ?? '') . ' ' . ($doctor->last_name ?? '')))) ?: 'Doctor';
                     $msg = str_replace(
                         ['{Firm_Name}', '{Patient_Name}', '{Doctor_Name}', '{Treatment_Name}', '{Appointment_Date}', '{Appointment_Type}', '{Status}'],
                         [$firmName, $patientName, $doctorName, $treatment->name ?? '', $request->date ?? '', $request->appoint_type ?? '', $request->status ?? ''],
