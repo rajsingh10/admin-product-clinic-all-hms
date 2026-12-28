@@ -324,22 +324,27 @@ class PersonalWhatsAppService
 
     public static function saleVars($order, $customer, int $branchId, ?array $invoiceMeta = null): array
     {
-        $setting = Setting::select('name')->where('branch_id', $branchId)->first();
+        $firmName = Setting::where('key', 'clinic_name')->value('value')
+            ?: (config('app.name') && config('app.name') !== 'Laravel' ? config('app.name') : 'Clinic');
         $total = number_format((float) ($order->total_amount ?? 0), 2);
         $pending = $total;
         if (isset($invoiceMeta['pending'])) {
             $pending = number_format((float) $invoiceMeta['pending'], 2);
+        } elseif (isset($order->remaining_amount)) {
+            $pending = number_format((float) $order->remaining_amount, 2);
         } elseif (isset($order->pending_amount)) {
             $pending = number_format((float) $order->pending_amount, 2);
         }
 
+        $customerName = trim((string) ($customer->fullname ?? $customer->full_name ?? $customer->name ?? '')) ?: 'Customer';
+
         return [
-            'firm_name' => $setting->name ?? 'Company',
+            'firm_name' => $firmName,
             'transaction_type' => 'Sale Invoice',
             'invoice_amount' => $total,
             'transaction_balance' => $pending,
             'invoice_no' => (string) ($order->order_number ?? $order->id),
-            'customer_name' => (string) ($customer->name ?? 'Customer'),
+            'customer_name' => $customerName,
         ];
     }
 

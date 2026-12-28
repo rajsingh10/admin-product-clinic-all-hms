@@ -9,9 +9,14 @@ use App\Models\Medicine;
 use App\Models\Patients;
 use App\Models\PaymentStore;
 use App\Models\ProductDocumentation;
+use App\Models\Setting;
+use App\Services\PersonalWhatsAppService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class SalesController extends Controller
@@ -221,6 +226,13 @@ class SalesController extends Controller
 
             DB::commit();
 
+            $this->sendPersonalWhatsAppAfterSale(
+                $order,
+                $patient ?? null,
+                (int) $branchId,
+                (string) ($request->patient_phone ?? '')
+            );
+
             return response()->json([
                 'status' => true,
                 'message' => 'Sale created successfully!',
@@ -235,6 +247,138 @@ class SalesController extends Controller
                 'status' => false,
                 'message' => 'Error saving sale: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    private function sendPersonalWhatsAppAfterSale(Order $order, $patient, int $branchId, string $fallbackPhone = ''): void
+    {
+        try {
+            if (! PersonalWhatsAppService::isPersonalSelected($branchId)) {
+                return;
+            }
+
+            if (! $patient && $order->user_id) {
+                $patient = Patients::find($order->user_id);
+            }
+
+            $rawPhone = (string) ($patient->phone ?? $patient->mobile ?? $fallbackPhone);
+            $phoneNumber = preg_replace('/[^0-9]/', '', $rawPhone);
+            if ($phoneNumber === '') {
+                return;
+            }
+
+            $invoiceMeta = $this->generateSalesInvoicePdfForWhatsApp($order, $branchId, $patient);
+            $vars = PersonalWhatsAppService::saleVars($order, $patient, $branchId, [
+                'pending' => $order->remaining_amount ?? 0,
+            ]);
+
+            $result = PersonalWhatsAppService::sendSaleMessage(
+                $branchId,
+                $phoneNumber,
+                $vars,
+                is_array($invoiceMeta) ? $invoiceMeta : null
+            );
+
+            if (! empty($result['success'])) {
+                Log::info('Personal WhatsApp sale message sent', [
+                    'order_id' => $order->id,
+                    'branch_id' => $branchId,
+                    'phone' => $phoneNumber,
+                ]);
+            } else {
+                Log::warning('Personal WhatsApp sale message skipped or failed', [
+                    'order_id' => $order->id,
+                    'branch_id' => $branchId,
+                    'phone' => $phoneNumber,
+                    'error' => $result['message'] ?? 'unknown',
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Personal WhatsApp sale message exception: ' . $e->getMessage(), [
+                'order_id' => $order->id ?? null,
+                'branch_id' => $branchId,
+            ]);
+        }
+    }
+
+    private function generateSalesInvoicePdfForWhatsApp(Order $order, int $branchId, $patient = null): ?array
+    {
+        try {
+            $loadedOrder = Order::with(['order_items.product', 'patients'])->find($order->id);
+            if (! $loadedOrder) {
+                return null;
+            }
+
+            $clinicName = Setting::where('key', 'clinic_name')->value('value')
+                ?: (config('app.name') && config('app.name') !== 'Laravel' ? config('app.name') : 'Clinic');
+
+            $patientModel = $patient ?: ($loadedOrder->patients->first() ?: ($loadedOrder->user_id ? Patients::find($loadedOrder->user_id) : null));
+            $patientName = htmlspecialchars((string) ($patientModel->fullname ?? 'Walk-in Patient'), ENT_QUOTES, 'UTF-8');
+            $patientPhone = htmlspecialchars((string) ($patientModel->phone ?? ''), ENT_QUOTES, 'UTF-8');
+            $invoiceNo = htmlspecialchars((string) ($loadedOrder->order_number ?? $loadedOrder->id), ENT_QUOTES, 'UTF-8');
+            $orderDate = htmlspecialchars((string) ($loadedOrder->order_date ?? now()->toDateString()), ENT_QUOTES, 'UTF-8');
+
+            $rowsHtml = '';
+            foreach ($loadedOrder->order_items as $idx => $item) {
+                $itemName = htmlspecialchars((string) ($item->custom_product_name ?: optional($item->product)->name ?: 'Item'), ENT_QUOTES, 'UTF-8');
+                $qty = (int) ($item->quantity ?? 1);
+                $price = number_format((float) ($item->price ?? 0), 2);
+                $rowTotal = number_format((float) ($item->total_amount ?? 0), 2);
+                $rowsHtml .= "<tr><td style='padding:6px;border:1px solid #ddd;'>" . ($idx + 1) . "</td>"
+                    . "<td style='padding:6px;border:1px solid #ddd;'>{$itemName}</td>"
+                    . "<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{$qty}</td>"
+                    . "<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{$price}</td>"
+                    . "<td style='padding:6px;border:1px solid #ddd;text-align:right;'>{$rowTotal}</td></tr>";
+            }
+
+            $total = number_format((float) ($loadedOrder->total_amount ?? 0), 2);
+            $remaining = number_format((float) ($loadedOrder->remaining_amount ?? 0), 2);
+            $paid = number_format(max(0, (float) ($loadedOrder->total_amount ?? 0) - (float) ($loadedOrder->remaining_amount ?? 0)), 2);
+
+            $html = "<!DOCTYPE html><html><head><meta charset='utf-8'><style>"
+                . "body{font-family:DejaVu Sans,sans-serif;font-size:12px;color:#222;}"
+                . "h2{margin:0 0 4px 0;}table{width:100%;border-collapse:collapse;margin-top:12px;}"
+                . "th{background:#f4f4f4;padding:6px;border:1px solid #ddd;text-align:left;}"
+                . "</style></head><body>"
+                . "<h2>" . htmlspecialchars($clinicName, ENT_QUOTES, 'UTF-8') . "</h2>"
+                . "<div><strong>Sale Invoice:</strong> #{$invoiceNo} &nbsp;|&nbsp; <strong>Date:</strong> {$orderDate}</div>"
+                . "<div><strong>Patient:</strong> {$patientName}" . ($patientPhone !== '' ? " ({$patientPhone})" : '') . "</div>"
+                . "<table><thead><tr><th>#</th><th>Item</th><th style='text-align:right;'>Qty</th><th style='text-align:right;'>Price</th><th style='text-align:right;'>Total</th></tr></thead>"
+                . "<tbody>{$rowsHtml}</tbody></table>"
+                . "<div style='margin-top:12px;text-align:right;'>"
+                . "<div><strong>Total:</strong> {$total}</div>"
+                . "<div><strong>Paid:</strong> {$paid}</div>"
+                . "<div><strong>Balance:</strong> {$remaining}</div>"
+                . "</div></body></html>";
+
+            $pdf = Pdf::loadHTML($html)->setPaper('A4', 'portrait');
+            Storage::disk('public')->makeDirectory('sales-invoices');
+
+            $fileName = 'invoice_' . $loadedOrder->id . '_' . now()->format('Ymd_His') . '.pdf';
+            $relativePath = 'sales-invoices/' . $fileName;
+            $pdfBytes = $pdf->output();
+            Storage::disk('public')->put($relativePath, $pdfBytes);
+
+            $waDir = public_path('wa-invoices');
+            if (! is_dir($waDir)) {
+                @mkdir($waDir, 0775, true);
+            }
+            @file_put_contents($waDir . DIRECTORY_SEPARATOR . $fileName, $pdfBytes);
+
+            return [
+                'status' => true,
+                'file_url' => asset('storage/' . $relativePath),
+                'file_name' => $fileName,
+                'relative_path' => $relativePath,
+                'local_path' => Storage::disk('public')->path($relativePath),
+                'pendingAmountNumeric' => (float) ($loadedOrder->remaining_amount ?? 0),
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('Sales invoice PDF generation for WhatsApp failed: ' . $e->getMessage(), [
+                'order_id' => $order->id ?? null,
+                'branch_id' => $branchId,
+            ]);
+            return null;
         }
     }
 
@@ -294,6 +438,13 @@ class SalesController extends Controller
             $order->save();
 
             DB::commit();
+
+            $this->sendPersonalWhatsAppAfterSale(
+                $order,
+                $patient ?? null,
+                (int) $branchId,
+                (string) ($request->patient_phone ?? '')
+            );
 
             return response()->json([
                 'status' => true,
